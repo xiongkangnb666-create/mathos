@@ -22,7 +22,7 @@ create table public.mistake_reviews(id uuid primary key references question_atte
 create table public.mastery_scores(user_id uuid references profiles(id) on delete cascade,knowledge_point_id text references knowledge_points(id),score integer not null check(score between 0 and 100),updated_at timestamptz not null default now(),primary key(user_id,knowledge_point_id));
 create table public.review_items(user_id uuid references profiles(id) on delete cascade,question_id text references questions(id),due_at timestamptz not null,stage integer not null,interval_days integer not null,data jsonb not null,primary key(user_id,question_id));
 create table public.review_history(id uuid primary key references question_attempts(id) on delete cascade,user_id uuid not null references profiles(id) on delete cascade,question_id text not null references questions(id),correct boolean not null,reviewed_at timestamptz not null);
-create table public.study_sessions(id uuid primary key,user_id uuid not null references profiles(id) on delete cascade,study_date date not null,seconds integer not null check(seconds between 1 and 60));
+create table public.study_sessions(id uuid primary key,user_id uuid not null references profiles(id) on delete cascade,study_date date not null,seconds integer not null check(seconds>=1),unique(user_id,study_date));
 create table public.study_plans(user_id uuid primary key references profiles(id) on delete cascade,days integer not null check(days between 7 and 365),daily_minutes integer not null check(daily_minutes between 10 and 240),start_date date not null);
 create table public.daily_tasks(user_id uuid references profiles(id) on delete cascade,task_date date not null,data jsonb not null,primary key(user_id,task_date));
 create table public.favorites(user_id uuid references profiles(id) on delete cascade,target_id text,primary key(user_id,target_id));
@@ -35,6 +35,7 @@ create index questions_topic_level on questions(knowledge_point_id,level);
 create index sessions_user_date on study_sessions(user_id,study_date);
 
 alter table public.profiles enable row level security;
+revoke all on public.profiles from anon,authenticated;
 create policy own_profile_read on public.profiles for select to authenticated using(id=auth.uid());
 create policy own_profile_name on public.profiles for update to authenticated using(id=auth.uid()) with check(id=auth.uid());
 grant select on public.profiles to authenticated;
@@ -42,11 +43,13 @@ grant update(display_name) on public.profiles to authenticated;
 -- is_admin has no update grant: changing metadata or posting a profile cannot promote a user.
 do $$ declare t text; begin
 foreach t in array array['chapters','knowledge_points','knowledge_dependencies','lessons','lesson_blocks','question_types','questions','question_options','question_hints','question_solutions','formulas','content_catalog'] loop
+execute format('revoke all on public.%I from anon,authenticated',t);
 execute format('alter table public.%I enable row level security',t);
 execute format('create policy content_read on public.%I for select to anon,authenticated using(true)',t);
 execute format('grant select on public.%I to anon,authenticated',t);
 end loop;
 foreach t in array array['learning_state','lesson_progress','question_attempts','mistakes','mistake_reviews','mastery_scores','review_items','review_history','study_sessions','study_plans','daily_tasks','favorites','user_settings'] loop
+execute format('revoke all on public.%I from anon,authenticated',t);
 execute format('alter table public.%I enable row level security',t);
 execute format('create policy own_data on public.%I for all to authenticated using(user_id=auth.uid()) with check(user_id=auth.uid())',t);
 execute format('grant select,insert,update,delete on public.%I to authenticated',t);
@@ -71,7 +74,7 @@ end if;end loop;
 for r in select key,value from jsonb_each(p_payload->'mistakes') loop insert into mistakes values(u,r.key,r.value->>'status',(r.value->>'errors')::integer,r.value->>'errorType',r.value) on conflict(user_id,question_id) do update set status=excluded.status,error_count=excluded.error_count,error_type=excluded.error_type,data=excluded.data;end loop;
 for r in select key,value from jsonb_each(p_payload->'reviews') loop insert into review_items values(u,r.key,(r.value->>'due')::timestamptz,(r.value->>'stage')::integer,(r.value->>'interval')::integer,r.value) on conflict(user_id,question_id) do update set due_at=excluded.due_at,stage=excluded.stage,interval_days=excluded.interval_days,data=excluded.data;end loop;
 for r in select key,value from jsonb_each(p_scores) loop insert into mastery_scores values(u,r.key,(r.value::text)::integer,now()) on conflict(user_id,knowledge_point_id) do update set score=excluded.score,updated_at=now();end loop;
-for a in select value from jsonb_array_elements(p_payload->'sessions') loop insert into study_sessions values((a->>'id')::uuid,u,(a->>'date')::date,(a->>'seconds')::integer) on conflict do nothing;end loop;
+for a in select value from jsonb_array_elements(p_payload->'sessions') loop insert into study_sessions values((a->>'id')::uuid,u,(a->>'date')::date,(a->>'seconds')::integer) on conflict(user_id,study_date) do update set seconds=excluded.seconds;end loop;
 insert into study_plans values(u,(p_payload->'plan'->>'days')::integer,(p_payload->'plan'->>'minutes')::integer,(p_payload->'plan'->>'start')::date) on conflict(user_id) do update set days=excluded.days,daily_minutes=excluded.daily_minutes,start_date=excluded.start_date;
 insert into daily_tasks values(u,(now() at time zone 'Asia/Shanghai')::date,p_daily) on conflict(user_id,task_date) do update set data=excluded.data;
 delete from favorites where user_id=u;insert into favorites select u,value from jsonb_array_elements_text(p_payload->'favorites');

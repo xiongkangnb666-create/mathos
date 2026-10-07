@@ -1,105 +1,1324 @@
-import type { Catalog, Topic, Question, Pattern, Formula } from '../src/lib/types';
-const m=String.raw;
-type Teaching = {id:string;title:string;prerequisites:string[];why:string;problem:string;intuition:string;definition:string;formula:string;proof:string;conditions:string;cue:string;contrast:string;trap:string;basic:string;exam:string;combined:string;recall:string;visual?:'limit'|'sequence'|'squeeze'|'continuity'|'taylor'};
-const teaching:Teaching[]=[
-{id:'sequence',title:'数列极限',prerequisites:[],why:'数列描述一步一步逼近的过程。迭代算法、递推关系与级数都需要判断：走很多步后是否稳定。',problem:'项数越来越大时，数值是否无限接近一个固定的数？',intuition:'把第 n 项看成第 n 步落脚的位置。极限要求从某一步起，所有落脚点都进入目标附近，并永远留在那里；偶尔经过目标不算。',definition:m`对每个 $\varepsilon>0$，存在 $N$，使 $n>N$ 时 $|a_n-A|<\varepsilon$，称 $a_n\to A$。`,formula:m`$\lim_{n\to\infty}\frac1n=0$；收敛数列必有界，极限唯一。`,proof:m`给定 $\varepsilon>0$，取 $N>1/\varepsilon$，则 $n>N$ 时 $1/n<\varepsilon$。这里 N 可以随精度要求改变。`,conditions:'n 是正整数，只研究 n 趋于无穷。有限的前几项不影响极限。',cue:'看到 n→∞、递推数列、整数项，先判断数列是否收敛，再选运算法则或单调有界。',contrast:'有界只保证不跑远；收敛还要求稳定。(-1)ⁿ 有界但不收敛。',trap:'不能从前十项很接近就推断收敛；也不能把偶数项的极限当成整个数列极限。',basic:m`$a_n=2+1/n$ 趋于 2；无论精度多小，余项 1/n 都最终小于它。`,exam:m`$\frac{3n^2+1}{n^2+n}$ 分子分母除以 $n^2$，得到 $(3+1/n^2)/(1+1/n)\to3$。`,combined:m`$a_n=(-1)^n+1/n$ 的偶数子列趋于 1，奇数子列趋于 -1，所以原数列不收敛。`,recall:'为什么有界不能保证收敛？举一个反例，并说明两条子列发生了什么。',visual:'sequence'},
-{id:'function-limit',title:'函数极限',prerequisites:['sequence'],why:'导数、积分和连续性都建立在极限之上。先掌握“附近的趋势”，才能理解瞬时变化。',problem:'x 靠近某点时，f(x) 靠近什么？函数在该点是否定义不决定极限。',intuition:'在洞口附近沿曲线行走。洞口可以没有点，但两边的高度仍可能接近同一个值。',definition:m`对每个 $\varepsilon>0$，存在 $\delta>0$，当 $0<|x-a|<\delta$ 时，有 $|f(x)-L|<\varepsilon$。`,formula:m`$\lim_{x\to a}f(x)=L$；去心条件 $0<|x-a|$ 排除了 x=a。`,proof:m`$(x^2-1)/(x-1)=x+1$ 仅在 $x\ne1$ 成立，恰好覆盖极限需要的去心邻域；故趋于 2。`,conditions:'在趋近方向上必须有定义域中的点无限靠近目标。求极限时先核对定义域。',cue:'看到分母为零，先判断是不是未定式；能因式分解时优先约去共同因子。',contrast:'函数值是点上的高度，极限是附近的趋势。二者可以不同。',trap:'0/0 不是答案，是告诉你直接代入失效的信号。',basic:m`$\lim_{x\to1}(x^2-1)/(x-1)=\lim(x+1)=2$。`,exam:m`$\lim_{x\to0}(\sqrt{1+x}-1)/x$ 乘共轭，化为 $1/(\sqrt{1+x}+1)\to1/2$。`,combined:'改变 f(1) 的值不会改变 x→1 的极限；只有要求连续时才需要把点值补成 2。',recall:'极限定义为什么排除 x=a？函数在该点没定义时能否有极限？',visual:'limit'},
-{id:'one-sided',title:'左右极限',prerequisites:['function-limit'],why:'分段函数、绝对值与定义域端点会让左右两条路不同。',problem:'从左边和右边走向同一点，得到的趋势是否一致？',intuition:'同一扇门的左侧台阶与右侧台阶可能高度不同。两边都走到门口不代表高度一样。',definition:m`$x\to a^-$ 限制 $x<a$；$x\to a^+$ 限制 $x>a$。双侧极限存在当且仅当左右极限存在且相等。`,formula:m`$\lim_{x\to a}f(x)=L\iff f(a^-)=f(a^+)=L$。此处简记的是极限，不是点值。`,proof:'双侧极限的邻域同时包含左右点；反过来，取左右两侧可用 δ 的较小值，即得到双侧控制。',conditions:'双侧判定针对目标点两侧均有定义的情形；端点按定义域中的可趋近方向讨论。',cue:'看到分段、|x|、符号函数，先拆左右，不能直接约掉绝对值。',contrast:'左右极限存在但不相等，双侧极限不存在；不要取二者的平均。',trap:'x<0 时 |x|=-x；忘记这个负号会把跳跃误判成连续。',basic:m`$|x|/x$ 左极限 -1，右极限 1，因此 x→0 极限不存在。`,exam:m`$f(x)=\{ax+1\ (x<0),\ e^x\ (x\ge0)\}$ 在 0 的左右极限均为 1，对任意 a 都连续。`,combined:m`若左段 $ax+b$，右段 $x^2+2$，要在 1 连续，必须 $a+b=3$，同时点值也为 3。`,recall:'左右极限都存在，能否立刻断言双侧极限存在？还差哪一个条件？',visual:'continuity'},
-{id:'infinitesimal',title:'无穷小与阶的比较',prerequisites:['function-limit'],why:'极限计算常常是在比较两个都趋于零的量，关键在于谁消失得更快。',problem:'如何描述“趋于零”，并比较消失速度？',intuition:'x 与 x² 都趋于零，但当 x 很小时，x² 小得多。不是数值小就叫无穷小，而是随过程趋于零。',definition:m`若 $\alpha\to0$，称为该过程的无穷小。若 $\alpha/\beta\to0$，则 $\alpha=o(\beta)$。`,formula:m`$x^2=o(x)$（x→0）；若 $\alpha/\beta\to c\ne0$，二者同阶。`,proof:m`$x^2/x=x\to0$，说明二阶量比一阶量更快消失。定义比较的是比值，而非单独的值。`,conditions:'所有比较必须处于同一趋近过程，分母在去心邻域非零。',cue:'看到差值抵消与分母 xᵏ，先寻找分子第一个非零阶次。',contrast:'等价是同阶的特殊情况：比值必须趋于 1。2x 与 x 同阶但不等价。',trap:'0 是常数；无穷小是依赖过程的函数或数列。不能只因为某个数很小就称它为无穷小。',basic:m`$\sin x$ 与 x 等价，而 $1-\cos x$ 与 $x^2$ 同阶。`,exam:m`$\lim_{x\to0}(1-\cos x)/x=0$，因为分子二阶、分母一阶。`,combined:m`若 $\alpha=o(x^2)$，则 $\alpha/x\to0$；但 $\alpha/x^3$ 不一定趋于零，例如 $\alpha=x^{5/2}$（x→0⁺）。`,recall:'同阶和等价有什么区别？2x 与 x 是哪一种关系？'},
-{id:'infinity',title:'无穷大',prerequisites:['infinitesimal'],why:'研究渐近线和增长速度时，需要区分无界、趋于正无穷与绝对值趋于无穷。',problem:'函数能否最终超过任意给定的门槛？',intuition:'无穷大不是一个可代入的数，而是“无论门槛多高，最终都越过”的趋势。',definition:m`$f(x)\to+\infty$ 意味着对任意 M>0，最终 $f(x)>M$；无穷大通常指 $|f(x)|\to\infty$。`,formula:m`若 $\alpha\to0$ 且去心邻域非零，则 $1/\alpha$ 为无穷大；符号还需另判。`,proof:'对 1/x（x→0⁺），取 δ=1/M，则 0<x<δ 推出 1/x>M。左侧趋于负无穷。',conditions:'倒数关系要求原量在讨论区间非零；双侧符号可能不同。',cue:'看到 1/x、1/x² 与 x→0，先判符号；看到多项式无穷远，比较最高次。',contrast:'无界不等于趋于无穷。例如数列 n·(1+(-1)ⁿ) 有无穷多零项。',trap:'∞−∞ 和 ∞/∞ 不能当成普通算术运算。必须先变形。',basic:m`$1/x^2\to+\infty$（x→0）；$1/x$ 的左右符号不同。`,exam:m`$\sqrt{x^2+x}-x$（x→+∞）是 ∞−∞，乘共轭化为 $1/(\sqrt{1+1/x}+1)\to1/2$。`,combined:m`在 x→−∞ 时 $\sqrt{x^2}=-x$；因此 $\sqrt{x^2+x}-x\to+\infty$，不能沿用正无穷结论。`,recall:'无界与趋于无穷有什么区别？为什么负无穷方向上 √(x²)=-x？'},
-{id:'equivalent',title:'等价无穷小',prerequisites:['infinitesimal'],why:'把复杂小量替换成最简单的主导项，能让许多极限几步完成。',problem:'两个无穷小在相对尺度上是否几乎相同？',intuition:'近距离看曲线时，主导项像它的骨架。等价表示误差相对原量可以忽略。',definition:m`$\alpha\sim\beta\iff\alpha/\beta\to1$。`,formula:m`$\sin x\sim x,\ \tan x\sim x,\ \ln(1+x)\sim x,\ e^x-1\sim x,\ 1-\cos x\sim x^2/2$。`,proof:m`若 $\alpha/\beta\to1$，则 $\alpha=\beta(1+o(1))$；乘除结构中，替换后只多出趋于 1 的因子。`,conditions:'通常用于乘除因子；加减项若发生主项抵消，需要保留更高阶。',cue:'看到 sin(ax)、ln(1+bx) 的乘除结构，优先等价替换。看到 eˣ−1−x，转向泰勒。',contrast:'等价关系不是恒等式。sin x=x 只在特殊点成立，但 x→0 时比值趋于 1。',trap:'不能把 sin x−x 中的 sin x 替成 x 并宣称分子为零；那会丢掉三阶主项。',basic:m`$\lim_{x\to0}\sin(3x)/x=3$。`,exam:m`$\lim_{x\to0}\ln(1+2x)/\sin(3x)=2/3$。`,combined:m`$\lim(\sin x-x)/x^3=-1/6$，需用泰勒保留到三阶，而不能逐项等价替换。`,recall:'为何等价替换适用于乘除，却不能随意用于发生抵消的加减？'},
-{id:'operations',title:'极限运算法则',prerequisites:['function-limit'],why:'复杂表达式可以拆成基本零件，但拆分需要合法条件。',problem:'什么时候可以把和、积、商的极限拆开算？',intuition:'若每个零件已经稳定，组合通常也稳定；分母却不能稳定到零，否则误差会被放大。',definition:'有限个具有有限极限的函数，其和、积有对应极限；商还需分母极限非零。',formula:m`若 $f\to A,g\to B$，则 $f+g\to A+B$，$fg\to AB$；B≠0 时 $f/g\to A/B$。`,proof:m`$fg-AB=(f-A)g+A(g-B)$。收敛的 g 在邻域有界，两项都趋于零。`,conditions:'有限项；各自有限极限存在。分母为零时必须另行处理。',cue:'代入前先判分母；可直接代入的连续复合式不要滥用洛必达。',contrast:'有限和与无限和不同；不能未经证明交换极限与无穷求和。',trap:'f+g 有极限不意味着 f、g 各自有极限：sin(1/x)+(-sin(1/x)) 恒为零。',basic:m`$\lim_{x\to2}(x^2+3x)=10$。`,exam:m`$\lim_{x\to1}(x^3-1)/(x-1)=\lim(x^2+x+1)=3$。`,combined:'若 f 振荡、g=-f，和恒为零。不能逆用求和法则把两个不存在的极限相加。',recall:'商的极限法则为什么要求分母极限不为零？0/0 之后该做什么？'},
-{id:'squeeze',title:'夹逼定理',prerequisites:['operations'],why:'复杂振荡式可能无法直接算，但其大小可以被简单函数控制。',problem:'如何在不计算中间函数的情况下证明它有极限？',intuition:'两道围墙同时合拢到同一条线，夹在中间的曲线也只能走向那条线。',definition:m`若邻域内 $g(x)\le f(x)\le h(x)$ 且 $g,h\to L$，则 $f\to L$。`,formula:m`$|f(x)|\le g(x)$ 且 $g(x)\to0\Rightarrow f(x)\to0$。`,proof:'给定精度，两端最终都在目标附近。中间函数被不等式锁住，无法越出同一范围。',conditions:'不等式只需在目标的某个去心邻域成立；两端必须趋于同一个极限。',cue:'看到有界振荡乘趋零因子，例如 x·sin(1/x)，优先绝对值估计。',contrast:'有界函数本身可能没有极限；乘以无穷小才被压向零。',trap:'两端极限不同无法推出中间极限；只证明 f 有界也不够。',basic:m`$|x\sin(1/x)|\le|x|\to0$。`,exam:m`$|x^2\cos(1/x^3)|\le x^2\to0$。`,combined:m`$x\lfloor1/x\rfloor\to1$（x→0⁺），由 $1-x<x\lfloor1/x\rfloor\le1$ 夹逼。`,recall:'振荡函数没有极限，为何乘以 x 后可能趋于零？写出关键不等式。',visual:'squeeze'},
-{id:'monotone',title:'单调有界准则',prerequisites:['sequence','squeeze'],why:'递推数列的通项常常求不出。单调性和边界可以先保证极限存在。',problem:'如何证明一个递推过程会收敛，并确定收敛到哪里？',intuition:'一直向上走，但头顶有天花板，步子再多也只能逼近某个高度。',definition:'单调递增且有上界的数列收敛；单调递减且有下界的数列收敛。',formula:m`$a_1=1,\ a_{n+1}=\sqrt{2+a_n}$：证明 $a_n<2$ 且递增后，再令 $A=\sqrt{2+A}$。`,proof:m`归纳得 $1\le a_n<2$；在此区间 $2+a_n>a_n^2$，故 $a_{n+1}>a_n$。极限存在，解得 A=2（舍去 -1）。`,conditions:'先证明单调、有界，再对递推式取极限；不能倒过来把方程的根当作收敛证明。',cue:'看到递推与平方根，优先归纳证明不变区间，再比较相邻项。',contrast:'解出候选极限不保证数列收敛，也不保证每个根都可达到。',trap:'只看前几项递增不是证明。取根时必须结合非负性与区间。',basic:m`$a_n=1-1/n$ 递增且被 1 控制，趋于 1。`,exam:m`递推 $a_{n+1}=\sqrt{2+a_n}$、a₁=1，先证 1≤aₙ<2，再证递增，最后求得 2。`,combined:'若 a₁=2，则数列恒为 2；初值改变可能影响单调方向，所以证明需要检查初值。',recall:'递推题为什么必须先证收敛，再把 n→∞ 代入递推式？'},
-{id:'important',title:'两个重要极限',prerequisites:['equivalent','squeeze'],why:'三角小角与复利增长是极限计算最常见的两种基本模型。',problem:'怎样把题目变成熟悉的标准形？',intuition:'小角度时弧长和正弦长度几乎一致；极小增长重复极多次会累积成 e。',definition:m`$\lim_{x\to0}\sin x/x=1$；$\lim_{u\to0}(1+u)^{1/u}=e$（底数需为正）。`,formula:m`$\lim(1+u(x))^{v(x)}=e^A$，当 u→0 且 uv→A，底数为正。`,proof:m`取对数得到 $v\ln(1+u)=(uv)[\ln(1+u)/u]\to A$，再指数还原。`,conditions:'三角公式用弧度；指数型推广要求 u→0 且 uv 的极限可判断。',cue:'看到 1^∞，先取对数，把指数乘到 ln 底数上。',contrast:'底数趋于 1 不意味着幂趋于 1；指数可能把小误差放大。',trap:'底数不是 1+小量时，不能机械套用 e；uv 不收敛时也不能写 eᴬ。',basic:m`$\lim_{n\to\infty}(1+1/n)^n=e$。`,exam:m`$\lim_{x\to0}(1+2x)^{3/x}=e^6$。`,combined:m`$\lim_{x\to0}(\cos x)^{1/x^2}=e^{-1/2}$；取对数，$\ln\cos x\sim-x^2/2$。`,recall:'1^∞ 题为什么要取对数？取对数后需要比较哪两个量？'},
-{id:'lhopital',title:'洛必达法则',prerequisites:['operations','equivalent'],why:'某些 0/0 或 ∞/∞ 极限，比较导数比比较原函数更容易。',problem:'什么时候可以用导数之比替代原比值的极限？',intuition:'在满足条件的情况下，两条曲线从同一起点离开的瞬时速度能揭示它们的比例。',definition:m`0/0 或 ∞/∞ 型，f、g 在去心邻域可导且 g′≠0，若 f′/g′ 有极限（可为无穷），则原比值有相同极限。`,formula:m`$\lim f/g=\lim f'/g'$，必须先验证未定式与可导条件。`,proof:'0/0 的有限端点情形可用柯西中值定理把函数比转成某个中间点的导数比。这不是把一个商整体求导。',conditions:'仅对满足条件的未定式使用。每重复一次都必须重新确认仍为未定式。',cue:'看到 ln x/x（x→∞），先验 ∞/∞；看到多阶抵消优先比较泰勒是否更快。',contrast:'(f/g)′ 与 f′/g′ 是不同表达式；洛必达没有使用商的求导公式。',trap:'导数比没有极限，只说明这次洛必达无法下结论，不能推出原比值极限不存在。',basic:m`$\lim_{x\to0}(e^x-1)/x=\lim e^x=1$。`,exam:m`$\lim_{x\to+\infty}\ln x/x=\lim(1/x)=0$。`,combined:m`$\lim_{x\to0}(e^x-1-x)/x^2=1/2$，可用两次洛必达；泰勒一步显示二阶项，通常更简洁。`,recall:'使用洛必达前必须确认哪几项条件？为什么导数比不存在不能推出原比值不存在？'},
-{id:'taylor',title:'泰勒展开',prerequisites:['equivalent','lhopital'],why:'低阶项抵消时，必须看见更高阶的主导项。泰勒像放大镜，把曲线拆成各阶贡献。',problem:'复杂函数在某点附近，最先不为零的项是什么？',intuition:'先匹配高度，再匹配斜率，再匹配弯曲程度。减去已匹配的部分后，下一阶就成为主角。',definition:m`在 0 附近有足够阶的可微性时，$f(x)=\sum_{k=0}^n f^{(k)}(0)x^k/k!+o(x^n)$。`,formula:m`$e^x=1+x+x^2/2+x^3/6+o(x^3)$；$\sin x=x-x^3/6+o(x^3)$；$\ln(1+x)=x-x^2/2+x^3/3+o(x^3)$。`,proof:'逐阶匹配 0 处的导数，系数因此必须为 f⁽ᵏ⁾(0)/k!。余项说明近似误差比最后保留的幂更小。',conditions:'展开点与趋近点一致；展开到足以覆盖分母阶数，并在合成与抵消时保留余项。',cue:'看到 eˣ−1−x、sin x−x、ln(1+x)−x，先想到低阶抵消与泰勒。',contrast:'泰勒用于加减抵消，等价替换更适合乘除主导项；不必每题都展开很多阶。',trap:'分母 x³ 而分子只展开到一阶，通常信息不足；把 o(x²) 当成零也不合法。',basic:m`$(e^x-1-x)/x^2=(x^2/2+o(x^2))/x^2\to1/2$。`,exam:m`$(\sin x-x)/x^3\to-1/6$。先识别三阶项，再做除法。`,combined:m`$(e^x-1-\sin x)/x^2$ 中常数、一阶抵消，二阶主项仍为 x²/2，极限为 1/2。`,recall:'分母是 x³ 时，为什么不能只保留到 x 的项？余项需要达到什么量级？',visual:'taylor'},
-{id:'continuity',title:'连续与连续函数性质',prerequisites:['one-sided','operations'],why:'连续让点值与附近趋势一致，支撑零点存在、最值存在与积分性质。',problem:'曲线能否在一个点接起来？在闭区间上能保证什么？',intuition:'接缝的左右高度和真正放置的点必须一致。连续不是仅仅“有点”或“有极限”。',definition:m`f 在 a 连续：f(a) 有定义，$\lim_{x\to a}f(x)$ 存在，且等于 f(a)。`,formula:m`闭区间连续 ⇒ 有界且取得最大最小值；f(a)f(b)<0 ⇒ (a,b) 内至少有一个零点。`,proof:'连续把接近的自变量变成接近的函数值。闭区间的完整边界排除了向端点逃逸的情形；介值性保证从负值到正值途中必须穿过零。',conditions:'最值定理要求闭区间上连续；零点定理要求连续与端点异号。',cue:'看到闭区间连续，想到最值、介值；看到端点异号，想到零点存在。',contrast:'连续不保证可导：|x| 在 0 连续但不可导。零点存在也不保证唯一。',trap:'开区间上的连续函数未必取得最值，例如 f(x)=x 在 (0,1) 上。',basic:m`$f(x)=\sin x/x$（x≠0）补 f(0)=1 后连续。`,exam:m`$f(x)=x^3+x-1$ 在 [0,1] 连续，f(0)=-1、f(1)=1，故至少一个零点；结合严格单调可证唯一。`,combined:'分段函数在接点连续要分别检查左极限、右极限、点值；想进一步可导还需比较左右导数。',recall:'连续的三个条件是什么？闭区间条件为什么不能随意删去？',visual:'continuity'},
-{id:'discontinuity',title:'间断点分类',prerequisites:['continuity'],why:'判断间断原因能区分可补洞、跳跃与无法修补的振荡或发散。',problem:'不连续是点值问题，左右不一致，还是某侧连有限极限都没有？',intuition:'补洞只要放对一个点；跳跃要改变一段曲线；振荡或发散无法用单个点修好。',definition:'第一类间断：左右有限极限均存在。相等为可去，不等为跳跃。第二类间断：至少一侧没有有限极限。',formula:m`$\sin x/x$ 在未定义的 0 为可去间断；$|x|/x$ 在 0 为跳跃；$1/x$、$\sin(1/x)$ 在 0 为第二类。`,proof:'分类直接来自左右极限的存在性。可去间断可用共同极限补成连续，跳跃两侧不相等无法单点修复。',conditions:'分类必须先求左右极限。区分有限极限与无穷趋势。',cue:'先左右，后比较；有任一侧非有限极限就归第二类，再描述无穷或振荡。',contrast:'有些教材把函数未定义的孤立点也纳入间断点讨论；本课程在可补定义的意义下采用此约定。',trap:'sin(1/x) 的值一直在 [-1,1] 内，但有界不代表存在极限。',basic:m`$f(x)=(x^2-1)/(x-1)$ 在 1 未定义，极限为 2，因此为可去间断，补 2 可连续。`,exam:m`$f(x)=e^{1/x}$ 在 0 左极限 0，右侧趋于 +∞，是第二类间断。`,combined:'若在 0 令 sin(1/x) 等于任意常数，附近仍振荡，不会因为点值存在而变得连续。',recall:'可去、跳跃、第二类间断分别需要怎样的左右极限证据？'}
+import type {
+  Catalog,
+  Topic,
+  Question,
+  Pattern,
+  Formula,
+} from "../src/lib/types";
+const m = String.raw;
+type Teaching = {
+  id: string;
+  title: string;
+  prerequisites: string[];
+  why: string;
+  problem: string;
+  intuition: string;
+  definition: string;
+  formula: string;
+  proof: string;
+  conditions: string;
+  cue: string;
+  contrast: string;
+  trap: string;
+  basic: string;
+  exam: string;
+  combined: string;
+  recall: string;
+  visual?: "limit" | "sequence" | "squeeze" | "continuity" | "taylor" | "sides";
+};
+const teaching: Teaching[] = [
+  {
+    id: "sequence",
+    title: "数列极限",
+    prerequisites: [],
+    why: "数列描述一步一步逼近的过程。迭代算法、递推关系与级数都需要判断：走很多步后是否稳定。",
+    problem: "项数越来越大时，数值是否无限接近一个固定的数？",
+    intuition:
+      "把第 n 项看成第 n 步落脚的位置。极限要求从某一步起，所有落脚点都进入目标附近，并永远留在那里；偶尔经过目标不算。",
+    definition: m`对每个 $\varepsilon>0$，存在 $N$，使 $n>N$ 时 $|a_n-A|<\varepsilon$，称 $a_n\to A$。`,
+    formula: m`$\lim_{n\to\infty}\frac1n=0$；收敛数列必有界，极限唯一。`,
+    proof: m`给定 $\varepsilon>0$，取 $N>1/\varepsilon$，则 $n>N$ 时 $1/n<\varepsilon$。这里 N 可以随精度要求改变。`,
+    conditions: "n 是正整数，只研究 n 趋于无穷。有限的前几项不影响极限。",
+    cue: "看到 n→∞、递推数列、整数项，先判断数列是否收敛，再选运算法则或单调有界。",
+    contrast: "有界只保证不跑远；收敛还要求稳定。(-1)ⁿ 有界但不收敛。",
+    trap: "不能从前十项很接近就推断收敛；也不能把偶数项的极限当成整个数列极限。",
+    basic: m`$a_n=2+1/n$ 趋于 2；无论精度多小，余项 1/n 都最终小于它。`,
+    exam: m`$\frac{3n^2+1}{n^2+n}$ 分子分母除以 $n^2$，得到 $(3+1/n^2)/(1+1/n)\to3$。`,
+    combined: m`$a_n=(-1)^n+1/n$ 的偶数子列趋于 1，奇数子列趋于 -1，所以原数列不收敛。`,
+    recall: "为什么有界不能保证收敛？举一个反例，并说明两条子列发生了什么。",
+    visual: "sequence",
+  },
+  {
+    id: "function-limit",
+    title: "函数极限",
+    prerequisites: ["sequence"],
+    why: "导数、积分和连续性都建立在极限之上。先掌握“附近的趋势”，才能理解瞬时变化。",
+    problem: "x 靠近某点时，f(x) 靠近什么？函数在该点是否定义不决定极限。",
+    intuition:
+      "在洞口附近沿曲线行走。洞口可以没有点，但两边的高度仍可能接近同一个值。",
+    definition: m`对每个 $\varepsilon>0$，存在 $\delta>0$，当 $0<|x-a|<\delta$ 时，有 $|f(x)-L|<\varepsilon$。`,
+    formula: m`$\lim_{x\to a}f(x)=L$；去心条件 $0<|x-a|$ 排除了 x=a。`,
+    proof: m`$(x^2-1)/(x-1)=x+1$ 仅在 $x\ne1$ 成立，恰好覆盖极限需要的去心邻域；故趋于 2。`,
+    conditions:
+      "在趋近方向上必须有定义域中的点无限靠近目标。求极限时先核对定义域。",
+    cue: "看到分母为零，先判断是不是未定式；能因式分解时优先约去共同因子。",
+    contrast: "函数值是点上的高度，极限是附近的趋势。二者可以不同。",
+    trap: "0/0 不是答案，是告诉你直接代入失效的信号。",
+    basic: m`$\lim_{x\to1}(x^2-1)/(x-1)=\lim(x+1)=2$。`,
+    exam: m`$\lim_{x\to0}(\sqrt{1+x}-1)/x$ 乘共轭，化为 $1/(\sqrt{1+x}+1)\to1/2$。`,
+    combined:
+      "改变 f(1) 的值不会改变 x→1 的极限；只有要求连续时才需要把点值补成 2。",
+    recall: "极限定义为什么排除 x=a？函数在该点没定义时能否有极限？",
+    visual: "limit",
+  },
+  {
+    id: "one-sided",
+    title: "左右极限",
+    prerequisites: ["function-limit"],
+    why: "分段函数、绝对值与定义域端点会让左右两条路不同。",
+    problem: "从左边和右边走向同一点，得到的趋势是否一致？",
+    intuition:
+      "同一扇门的左侧台阶与右侧台阶可能高度不同。两边都走到门口不代表高度一样。",
+    definition: m`$x\to a^-$ 限制 $x<a$；$x\to a^+$ 限制 $x>a$。双侧极限存在当且仅当左右极限存在且相等。`,
+    formula: m`$\lim_{x\to a}f(x)=L\iff f(a^-)=f(a^+)=L$。此处简记的是极限，不是点值。`,
+    proof:
+      "双侧极限的邻域同时包含左右点；反过来，取左右两侧可用 δ 的较小值，即得到双侧控制。",
+    conditions:
+      "双侧判定针对目标点两侧均有定义的情形；端点按定义域中的可趋近方向讨论。",
+    cue: "看到分段、|x|、符号函数，先拆左右，不能直接约掉绝对值。",
+    contrast: "左右极限存在但不相等，双侧极限不存在；不要取二者的平均。",
+    trap: "x<0 时 |x|=-x；忘记这个负号会把跳跃误判成连续。",
+    basic: m`$|x|/x$ 左极限 -1，右极限 1，因此 x→0 极限不存在。`,
+    exam: m`$f(x)=\{ax+1\ (x<0),\ e^x\ (x\ge0)\}$ 在 0 的左右极限均为 1，对任意 a 都连续。`,
+    combined: m`若左段 $ax+b$，右段 $x^2+2$，要在 1 连续，必须 $a+b=3$，同时点值也为 3。`,
+    recall: "左右极限都存在，能否立刻断言双侧极限存在？还差哪一个条件？",
+    visual: "sides",
+  },
+  {
+    id: "infinitesimal",
+    title: "无穷小与阶的比较",
+    prerequisites: ["function-limit"],
+    why: "极限计算常常是在比较两个都趋于零的量，关键在于谁消失得更快。",
+    problem: "如何描述“趋于零”，并比较消失速度？",
+    intuition:
+      "x 与 x² 都趋于零，但当 x 很小时，x² 小得多。不是数值小就叫无穷小，而是随过程趋于零。",
+    definition: m`若 $\alpha\to0$，称为该过程的无穷小。若 $\alpha/\beta\to0$，则 $\alpha=o(\beta)$。`,
+    formula: m`$x^2=o(x)$（x→0）；若 $\alpha/\beta\to c\ne0$，二者同阶。`,
+    proof: m`$x^2/x=x\to0$，说明二阶量比一阶量更快消失。定义比较的是比值，而非单独的值。`,
+    conditions: "所有比较必须处于同一趋近过程，分母在去心邻域非零。",
+    cue: "看到差值抵消与分母 xᵏ，先寻找分子第一个非零阶次。",
+    contrast: "等价是同阶的特殊情况：比值必须趋于 1。2x 与 x 同阶但不等价。",
+    trap: "0 是常数；无穷小是依赖过程的函数或数列。不能只因为某个数很小就称它为无穷小。",
+    basic: m`$\sin x$ 与 x 等价，而 $1-\cos x$ 与 $x^2$ 同阶。`,
+    exam: m`$\lim_{x\to0}(1-\cos x)/x=0$，因为分子二阶、分母一阶。`,
+    combined: m`若 $\alpha=o(x^2)$，则 $\alpha/x\to0$；但 $\alpha/x^3$ 不一定趋于零，例如 $\alpha=x^{5/2}$（x→0⁺）。`,
+    recall: "同阶和等价有什么区别？2x 与 x 是哪一种关系？",
+  },
+  {
+    id: "infinity",
+    title: "无穷大",
+    prerequisites: ["infinitesimal"],
+    why: "研究渐近线和增长速度时，需要区分无界、趋于正无穷与绝对值趋于无穷。",
+    problem: "函数能否最终超过任意给定的门槛？",
+    intuition:
+      "无穷大不是一个可代入的数，而是“无论门槛多高，最终都越过”的趋势。",
+    definition: m`$f(x)\to+\infty$ 意味着对任意 M>0，最终 $f(x)>M$；无穷大通常指 $|f(x)|\to\infty$。`,
+    formula: m`若 $\alpha\to0$ 且去心邻域非零，则 $1/\alpha$ 为无穷大；符号还需另判。`,
+    proof: "对 1/x（x→0⁺），取 δ=1/M，则 0<x<δ 推出 1/x>M。左侧趋于负无穷。",
+    conditions: "倒数关系要求原量在讨论区间非零；双侧符号可能不同。",
+    cue: "看到 1/x、1/x² 与 x→0，先判符号；看到多项式无穷远，比较最高次。",
+    contrast: "无界不等于趋于无穷。例如数列 n·(1+(-1)ⁿ) 有无穷多零项。",
+    trap: "∞−∞ 和 ∞/∞ 不能当成普通算术运算。必须先变形。",
+    basic: m`$1/x^2\to+\infty$（x→0）；$1/x$ 的左右符号不同。`,
+    exam: m`$\sqrt{x^2+x}-x$（x→+∞）是 ∞−∞，乘共轭化为 $1/(\sqrt{1+1/x}+1)\to1/2$。`,
+    combined: m`在 x→−∞ 时 $\sqrt{x^2}=-x$；因此 $\sqrt{x^2+x}-x\to+\infty$，不能沿用正无穷结论。`,
+    recall: "无界与趋于无穷有什么区别？为什么负无穷方向上 √(x²)=-x？",
+  },
+  {
+    id: "equivalent",
+    title: "等价无穷小",
+    prerequisites: ["infinitesimal"],
+    why: "把复杂小量替换成最简单的主导项，能让许多极限几步完成。",
+    problem: "两个无穷小在相对尺度上是否几乎相同？",
+    intuition:
+      "近距离看曲线时，主导项像它的骨架。等价表示误差相对原量可以忽略。",
+    definition: m`$\alpha\sim\beta\iff\alpha/\beta\to1$。`,
+    formula: m`$\sin x\sim x,\ \tan x\sim x,\ \ln(1+x)\sim x,\ e^x-1\sim x,\ 1-\cos x\sim x^2/2$。`,
+    proof: m`若 $\alpha/\beta\to1$，则 $\alpha=\beta(1+o(1))$；乘除结构中，替换后只多出趋于 1 的因子。`,
+    conditions: "通常用于乘除因子；加减项若发生主项抵消，需要保留更高阶。",
+    cue: "看到 sin(ax)、ln(1+bx) 的乘除结构，优先等价替换。看到 eˣ−1−x，转向泰勒。",
+    contrast:
+      "等价关系不是恒等式。sin x=x 只在特殊点成立，但 x→0 时比值趋于 1。",
+    trap: "不能把 sin x−x 中的 sin x 替成 x 并宣称分子为零；那会丢掉三阶主项。",
+    basic: m`$\lim_{x\to0}\sin(3x)/x=3$。`,
+    exam: m`$\lim_{x\to0}\ln(1+2x)/\sin(3x)=2/3$。`,
+    combined: m`$\lim(\sin x-x)/x^3=-1/6$，需用泰勒保留到三阶，而不能逐项等价替换。`,
+    recall: "为何等价替换适用于乘除，却不能随意用于发生抵消的加减？",
+  },
+  {
+    id: "operations",
+    title: "极限运算法则",
+    prerequisites: ["function-limit"],
+    why: "复杂表达式可以拆成基本零件，但拆分需要合法条件。",
+    problem: "什么时候可以把和、积、商的极限拆开算？",
+    intuition:
+      "若每个零件已经稳定，组合通常也稳定；分母却不能稳定到零，否则误差会被放大。",
+    definition:
+      "有限个具有有限极限的函数，其和、积有对应极限；商还需分母极限非零。",
+    formula: m`若 $f\to A,g\to B$，则 $f+g\to A+B$，$fg\to AB$；B≠0 时 $f/g\to A/B$。`,
+    proof: m`$fg-AB=(f-A)g+A(g-B)$。收敛的 g 在邻域有界，两项都趋于零。`,
+    conditions: "有限项；各自有限极限存在。分母为零时必须另行处理。",
+    cue: "代入前先判分母；可直接代入的连续复合式不要滥用洛必达。",
+    contrast: "有限和与无限和不同；不能未经证明交换极限与无穷求和。",
+    trap: "f+g 有极限不意味着 f、g 各自有极限：sin(1/x)+(-sin(1/x)) 恒为零。",
+    basic: m`$\lim_{x\to2}(x^2+3x)=10$。`,
+    exam: m`$\lim_{x\to1}(x^3-1)/(x-1)=\lim(x^2+x+1)=3$。`,
+    combined:
+      "若 f 振荡、g=-f，和恒为零。不能逆用求和法则把两个不存在的极限相加。",
+    recall: "商的极限法则为什么要求分母极限不为零？0/0 之后该做什么？",
+  },
+  {
+    id: "squeeze",
+    title: "夹逼定理",
+    prerequisites: ["operations"],
+    why: "复杂振荡式可能无法直接算，但其大小可以被简单函数控制。",
+    problem: "如何在不计算中间函数的情况下证明它有极限？",
+    intuition: "两道围墙同时合拢到同一条线，夹在中间的曲线也只能走向那条线。",
+    definition: m`若邻域内 $g(x)\le f(x)\le h(x)$ 且 $g,h\to L$，则 $f\to L$。`,
+    formula: m`$|f(x)|\le g(x)$ 且 $g(x)\to0\Rightarrow f(x)\to0$。`,
+    proof:
+      "给定精度，两端最终都在目标附近。中间函数被不等式锁住，无法越出同一范围。",
+    conditions: "不等式只需在目标的某个去心邻域成立；两端必须趋于同一个极限。",
+    cue: "看到有界振荡乘趋零因子，例如 x·sin(1/x)，优先绝对值估计。",
+    contrast: "有界函数本身可能没有极限；乘以无穷小才被压向零。",
+    trap: "两端极限不同无法推出中间极限；只证明 f 有界也不够。",
+    basic: m`$|x\sin(1/x)|\le|x|\to0$。`,
+    exam: m`$|x^2\cos(1/x^3)|\le x^2\to0$。`,
+    combined: m`$x\lfloor1/x\rfloor\to1$（x→0⁺），由 $1-x<x\lfloor1/x\rfloor\le1$ 夹逼。`,
+    recall: "振荡函数没有极限，为何乘以 x 后可能趋于零？写出关键不等式。",
+    visual: "squeeze",
+  },
+  {
+    id: "monotone",
+    title: "单调有界准则",
+    prerequisites: ["sequence", "squeeze"],
+    why: "递推数列的通项常常求不出。单调性和边界可以先保证极限存在。",
+    problem: "如何证明一个递推过程会收敛，并确定收敛到哪里？",
+    intuition: "一直向上走，但头顶有天花板，步子再多也只能逼近某个高度。",
+    definition: "单调递增且有上界的数列收敛；单调递减且有下界的数列收敛。",
+    formula: m`$a_1=1,\ a_{n+1}=\sqrt{2+a_n}$：证明 $a_n<2$ 且递增后，再令 $A=\sqrt{2+A}$。`,
+    proof: m`归纳得 $1\le a_n<2$；在此区间 $2+a_n>a_n^2$，故 $a_{n+1}>a_n$。极限存在，解得 A=2（舍去 -1）。`,
+    conditions:
+      "先证明单调、有界，再对递推式取极限；不能倒过来把方程的根当作收敛证明。",
+    cue: "看到递推与平方根，优先归纳证明不变区间，再比较相邻项。",
+    contrast: "解出候选极限不保证数列收敛，也不保证每个根都可达到。",
+    trap: "只看前几项递增不是证明。取根时必须结合非负性与区间。",
+    basic: m`$a_n=1-1/n$ 递增且被 1 控制，趋于 1。`,
+    exam: m`递推 $a_{n+1}=\sqrt{2+a_n}$、a₁=1，先证 1≤aₙ<2，再证递增，最后求得 2。`,
+    combined:
+      "若 a₁=2，则数列恒为 2；初值改变可能影响单调方向，所以证明需要检查初值。",
+    recall: "递推题为什么必须先证收敛，再把 n→∞ 代入递推式？",
+  },
+  {
+    id: "important",
+    title: "两个重要极限",
+    prerequisites: ["equivalent", "squeeze"],
+    why: "三角小角与复利增长是极限计算最常见的两种基本模型。",
+    problem: "怎样把题目变成熟悉的标准形？",
+    intuition: "小角度时弧长和正弦长度几乎一致；极小增长重复极多次会累积成 e。",
+    definition: m`$\lim_{x\to0}\sin x/x=1$；$\lim_{u\to0}(1+u)^{1/u}=e$（底数需为正）。`,
+    formula: m`$\lim(1+u(x))^{v(x)}=e^A$，当 u→0 且 uv→A，底数为正。`,
+    proof: m`取对数得到 $v\ln(1+u)=(uv)[\ln(1+u)/u]\to A$，再指数还原。`,
+    conditions: "三角公式用弧度；指数型推广要求 u→0 且 uv 的极限可判断。",
+    cue: "看到 1^∞，先取对数，把指数乘到 ln 底数上。",
+    contrast: "底数趋于 1 不意味着幂趋于 1；指数可能把小误差放大。",
+    trap: "底数不是 1+小量时，不能机械套用 e；uv 不收敛时也不能写 eᴬ。",
+    basic: m`$\lim_{n\to\infty}(1+1/n)^n=e$。`,
+    exam: m`$\lim_{x\to0}(1+2x)^{3/x}=e^6$。`,
+    combined: m`$\lim_{x\to0}(\cos x)^{1/x^2}=e^{-1/2}$；取对数，$\ln\cos x\sim-x^2/2$。`,
+    recall: "1^∞ 题为什么要取对数？取对数后需要比较哪两个量？",
+  },
+  {
+    id: "lhopital",
+    title: "洛必达法则",
+    prerequisites: ["operations", "equivalent"],
+    why: "某些 0/0 或 ∞/∞ 极限，比较导数比比较原函数更容易。",
+    problem: "什么时候可以用导数之比替代原比值的极限？",
+    intuition:
+      "在满足条件的情况下，两条曲线从同一起点离开的瞬时速度能揭示它们的比例。",
+    definition: m`0/0 或 ∞/∞ 型，f、g 在去心邻域可导且 g′≠0，若 f′/g′ 有极限（可为无穷），则原比值有相同极限。`,
+    formula: m`$\lim f/g=\lim f'/g'$，必须先验证未定式与可导条件。`,
+    proof:
+      "0/0 的有限端点情形可用柯西中值定理把函数比转成某个中间点的导数比。这不是把一个商整体求导。",
+    conditions:
+      "仅对满足条件的未定式使用。每重复一次都必须重新确认仍为未定式。",
+    cue: "看到 ln x/x（x→∞），先验 ∞/∞；看到多阶抵消优先比较泰勒是否更快。",
+    contrast: "(f/g)′ 与 f′/g′ 是不同表达式；洛必达没有使用商的求导公式。",
+    trap: "导数比没有极限，只说明这次洛必达无法下结论，不能推出原比值极限不存在。",
+    basic: m`$\lim_{x\to0}(e^x-1)/x=\lim e^x=1$。`,
+    exam: m`$\lim_{x\to+\infty}\ln x/x=\lim(1/x)=0$。`,
+    combined: m`$\lim_{x\to0}(e^x-1-x)/x^2=1/2$，可用两次洛必达；泰勒一步显示二阶项，通常更简洁。`,
+    recall:
+      "使用洛必达前必须确认哪几项条件？为什么导数比不存在不能推出原比值不存在？",
+  },
+  {
+    id: "taylor",
+    title: "泰勒展开",
+    prerequisites: ["equivalent", "lhopital"],
+    why: "低阶项抵消时，必须看见更高阶的主导项。泰勒像放大镜，把曲线拆成各阶贡献。",
+    problem: "复杂函数在某点附近，最先不为零的项是什么？",
+    intuition:
+      "先匹配高度，再匹配斜率，再匹配弯曲程度。减去已匹配的部分后，下一阶就成为主角。",
+    definition: m`在 0 附近有足够阶的可微性时，$f(x)=\sum_{k=0}^n f^{(k)}(0)x^k/k!+o(x^n)$。`,
+    formula: m`$e^x=1+x+x^2/2+x^3/6+o(x^3)$；$\sin x=x-x^3/6+o(x^3)$；$\ln(1+x)=x-x^2/2+x^3/3+o(x^3)$。`,
+    proof:
+      "逐阶匹配 0 处的导数，系数因此必须为 f⁽ᵏ⁾(0)/k!。余项说明近似误差比最后保留的幂更小。",
+    conditions:
+      "展开点与趋近点一致；展开到足以覆盖分母阶数，并在合成与抵消时保留余项。",
+    cue: "看到 eˣ−1−x、sin x−x、ln(1+x)−x，先想到低阶抵消与泰勒。",
+    contrast:
+      "泰勒用于加减抵消，等价替换更适合乘除主导项；不必每题都展开很多阶。",
+    trap: "分母 x³ 而分子只展开到一阶，通常信息不足；把 o(x²) 当成零也不合法。",
+    basic: m`$(e^x-1-x)/x^2=(x^2/2+o(x^2))/x^2\to1/2$。`,
+    exam: m`$(\sin x-x)/x^3\to-1/6$。先识别三阶项，再做除法。`,
+    combined: m`$(e^x-1-\sin x)/x^2$ 中常数、一阶抵消，二阶主项仍为 x²/2，极限为 1/2。`,
+    recall: "分母是 x³ 时，为什么不能只保留到 x 的项？余项需要达到什么量级？",
+    visual: "taylor",
+  },
+  {
+    id: "continuity",
+    title: "连续与连续函数性质",
+    prerequisites: ["one-sided", "operations"],
+    why: "连续让点值与附近趋势一致，支撑零点存在、最值存在与积分性质。",
+    problem: "曲线能否在一个点接起来？在闭区间上能保证什么？",
+    intuition:
+      "接缝的左右高度和真正放置的点必须一致。连续不是仅仅“有点”或“有极限”。",
+    definition: m`f 在 a 连续：f(a) 有定义，$\lim_{x\to a}f(x)$ 存在，且等于 f(a)。`,
+    formula: m`闭区间连续 ⇒ 有界且取得最大最小值；f(a)f(b)<0 ⇒ (a,b) 内至少有一个零点。`,
+    proof:
+      "连续把接近的自变量变成接近的函数值。闭区间的完整边界排除了向端点逃逸的情形；介值性保证从负值到正值途中必须穿过零。",
+    conditions: "最值定理要求闭区间上连续；零点定理要求连续与端点异号。",
+    cue: "看到闭区间连续，想到最值、介值；看到端点异号，想到零点存在。",
+    contrast: "连续不保证可导：|x| 在 0 连续但不可导。零点存在也不保证唯一。",
+    trap: "开区间上的连续函数未必取得最值，例如 f(x)=x 在 (0,1) 上。",
+    basic: m`$f(x)=\sin x/x$（x≠0）补 f(0)=1 后连续。`,
+    exam: m`$f(x)=x^3+x-1$ 在 [0,1] 连续，f(0)=-1、f(1)=1，故至少一个零点；结合严格单调可证唯一。`,
+    combined:
+      "分段函数在接点连续要分别检查左极限、右极限、点值；想进一步可导还需比较左右导数。",
+    recall: "连续的三个条件是什么？闭区间条件为什么不能随意删去？",
+    visual: "continuity",
+  },
+  {
+    id: "discontinuity",
+    title: "间断点分类",
+    prerequisites: ["continuity"],
+    why: "判断间断原因能区分可补洞、跳跃与无法修补的振荡或发散。",
+    problem: "不连续是点值问题，左右不一致，还是某侧连有限极限都没有？",
+    intuition:
+      "补洞只要放对一个点；跳跃要改变一段曲线；振荡或发散无法用单个点修好。",
+    definition:
+      "第一类间断：左右有限极限均存在。相等为可去，不等为跳跃。第二类间断：至少一侧没有有限极限。",
+    formula: m`$\sin x/x$ 在未定义的 0 为可去间断；$|x|/x$ 在 0 为跳跃；$1/x$、$\sin(1/x)$ 在 0 为第二类。`,
+    proof:
+      "分类直接来自左右极限的存在性。可去间断可用共同极限补成连续，跳跃两侧不相等无法单点修复。",
+    conditions: "分类必须先求左右极限。区分有限极限与无穷趋势。",
+    cue: "先左右，后比较；有任一侧非有限极限就归第二类，再描述无穷或振荡。",
+    contrast:
+      "有些教材把函数未定义的孤立点也纳入间断点讨论；本课程在可补定义的意义下采用此约定。",
+    trap: "sin(1/x) 的值一直在 [-1,1] 内，但有界不代表存在极限。",
+    basic: m`$f(x)=(x^2-1)/(x-1)$ 在 1 未定义，极限为 2，因此为可去间断，补 2 可连续。`,
+    exam: m`$f(x)=e^{1/x}$ 在 0 左极限 0，右侧趋于 +∞，是第二类间断。`,
+    combined:
+      "若在 0 令 sin(1/x) 等于任意常数，附近仍振荡，不会因为点值存在而变得连续。",
+    recall: "可去、跳跃、第二类间断分别需要怎样的左右极限证据？",
+  },
 ];
-const headings=['为什么学','要解决的问题','最直观的解释','图像与几何','最简单的例子','一句话核心','正式定义','核心公式','为什么成立','使用条件','什么时候想到它','看到什么，想到什么','易混知识点','高频陷阱','基础例题','考研标准例题','综合例题','立即练习','主动回忆','本节测试','总结','下一知识点'];
-const topics:Topic[]=teaching.map((t,i)=>{
-const bodies=[t.why,t.problem,t.intuition,t.visual?'拖动参数，观察趋近过程。图形用于形成直觉，证明仍需检查定义与条件。':t.intuition,t.basic,t.problem,t.definition,t.formula,t.proof,t.conditions,t.cue,t.cue,t.contrast,t.trap,t.basic,t.exam,t.combined,'先判断题型与方法，再独立计算。提示会帮助你，但使用提示会影响掌握度。',t.recall,'完成本节三道代表题；至少尝试一题后再结束课程。',`${t.problem}\n${t.conditions}\n${t.trap}`,i===teaching.length-1?'极限模块已学完。继续复习薄弱点与综合训练，再准备进入导数体系。':`下一步：${teaching[i+1].title}。只有其前置知识达到 70% 掌握度后才解锁系统课程。`];
-return {id:t.id,title:t.title,order:i,chapterId:'limits',prerequisites:t.prerequisites,cue:t.cue,minutes:18,blocks:headings.map((title,j)=>({id:`${t.id}-${j}`,title,body:bodies[j],kind:j===3&&t.visual?'visualization':j===7?'formula':j===13||j===9?'warning':j===2?'intuition':j>=14&&j<=16?'example':j===17||j===19?'question':j===18?'recall':j===20?'summary':'text',...(j===3&&t.visual?{visual:t.visual}:{}),...(j===17||j===19?{questionId:`${t.id}-${j===17?1:3}`}:{})}))};
+const headings = [
+  "为什么学",
+  "要解决的问题",
+  "最直观的解释",
+  "图像与几何",
+  "最简单的例子",
+  "一句话核心",
+  "正式定义",
+  "核心公式",
+  "为什么成立",
+  "使用条件",
+  "什么时候想到它",
+  "看到什么，想到什么",
+  "易混知识点",
+  "高频陷阱",
+  "基础例题",
+  "考研标准例题",
+  "综合例题",
+  "立即练习",
+  "主动回忆",
+  "本节测试",
+  "总结",
+  "下一知识点",
+];
+const topics: Topic[] = teaching.map((t, i) => {
+  const bodies = [
+    t.why,
+    t.problem,
+    t.intuition,
+    t.visual
+      ? "拖动参数，观察趋近过程。图形用于形成直觉，证明仍需检查定义与条件。"
+      : t.intuition,
+    t.basic,
+    t.problem,
+    t.definition,
+    t.formula,
+    t.proof,
+    t.conditions,
+    t.cue,
+    t.cue,
+    t.contrast,
+    t.trap,
+    t.basic,
+    t.exam,
+    t.combined,
+    "先判断题型与方法，再独立计算。提示会帮助你，但使用提示会影响掌握度。",
+    t.recall,
+    "完成本节三道代表题；至少尝试一题后再结束课程。",
+    `${t.problem}\n${t.conditions}\n${t.trap}`,
+    i === teaching.length - 1
+      ? "极限模块已学完。继续复习薄弱点与综合训练，再准备进入导数体系。"
+      : `下一步：${teaching[i + 1].title}。只有其前置知识达到 70% 掌握度后才解锁系统课程。`,
+  ];
+  return {
+    id: t.id,
+    title: t.title,
+    order: i,
+    chapterId: "limits",
+    prerequisites: t.prerequisites,
+    cue: t.cue,
+    minutes: 18,
+    blocks: headings.map((title, j) => ({
+      id: `${t.id}-${j}`,
+      title,
+      body: bodies[j],
+      kind:
+        j === 3 && t.visual
+          ? "visualization"
+          : j === 7
+            ? "formula"
+            : j === 13 || j === 9
+              ? "warning"
+              : j === 2
+                ? "intuition"
+                : j >= 14 && j <= 16
+                  ? "example"
+                  : j === 17 || j === 19
+                    ? "question"
+                    : j === 18
+                      ? "recall"
+                      : j === 20
+                        ? "summary"
+                        : "text",
+      ...(j === 3 && t.visual ? { visual: t.visual } : {}),
+      ...(j === 17 || j === 19
+        ? { questionId: `${t.id}-${j === 17 ? 1 : 3}` }
+        : {}),
+    })),
+  };
 });
-const patterns:Pattern[]=[
-{id:'direct',title:'有限值与代数变形',feature:'多项式、有理式；直接代入或出现共同因子',reaction:'先代入判型，再分解或有理化',methods:['连续性直接代入','因式分解','共轭有理化'],avoid:'未判型直接洛必达',steps:['检查定义域与分母','判定直接代入是否有效','约去公共因子或有理化','对化简后的式子取极限'],topicIds:['sequence','function-limit','operations','infinity']},
-{id:'sides',title:'分段与左右判定',feature:'分段、绝对值、接点、间断分类',reaction:'分开求左极限与右极限',methods:['分别取极限','比较左右','核对点值'],avoid:'把左右极限取平均',steps:['写出左侧表达式','写出右侧表达式','比较是否相等且有限','连续题再核对点值'],topicIds:['one-sided','continuity','discontinuity']},
-{id:'equiv',title:'乘除型 0/0',feature:'sin、tan、ln(1+x) 等小量相乘相除',reaction:'识别主导阶次，使用等价无穷小',methods:['等价替换','极限运算','必要时洛必达'],avoid:'在抵消的加减式中逐项替换',steps:['确认每个内变量趋于零','替换乘除因子','保留系数与阶次','约分并取极限'],topicIds:['infinitesimal','equivalent']},
-{id:'bounded',title:'振荡与夹逼',feature:'有界振荡 × 无穷小，或取整项',reaction:'先估计绝对值，构造同极限上下界',methods:['绝对值上界','夹逼定理'],avoid:'拆成不存在的极限相乘',steps:['找到振荡部分的界','将整体绝对值控制到简单函数','证明控制函数趋于零'],topicIds:['squeeze']},
-{id:'recursive',title:'递推数列',feature:'aₙ₊₁=F(aₙ)，通项难求',reaction:'先证明单调有界，再解极限方程',methods:['数学归纳法','单调有界','极限方程'],avoid:'只解方程就断言收敛',steps:['找不变区间','证明单调性','得到收敛性','解方程并按区间舍根'],topicIds:['monotone']},
-{id:'power',title:'1 的无穷次幂',feature:'底数趋于 1，指数趋于无穷',reaction:'取对数，把幂变成乘积',methods:['对数等价','重要极限','指数还原'],avoid:'把底数的极限直接幂运算',steps:['验证底数为正','取 ln','比较 (底数−1)×指数','指数还原'],topicIds:['important']},
-{id:'derivative',title:'可求导的未定式',feature:'0/0 或 ∞/∞，变形后适合求导',reaction:'验证洛必达条件，再比较导数比',methods:['洛必达','代数变形','泰勒比较'],avoid:'对整个商求导；每次不重新判型',steps:['判型','验证可导与分母导数非零','分别求导','再次判型或求极限'],topicIds:['lhopital']},
-{id:'cancel',title:'低阶抵消',feature:'eˣ−1−x、sin x−x、多个小量差',reaction:'用泰勒寻找第一个未抵消的阶次',methods:['泰勒展开','必要时重复洛必达'],avoid:'只保留一阶；加减项直接等价替换',steps:['看分母需要的阶数','展开各项至足够阶','抵消共同项','比较剩余首项与余项'],topicIds:['taylor']}
+const patterns: Pattern[] = [
+  {
+    id: "direct",
+    title: "有限值与代数变形",
+    feature: "多项式、有理式；直接代入或出现共同因子",
+    reaction: "先代入判型，再分解或有理化",
+    methods: ["连续性直接代入", "因式分解", "共轭有理化"],
+    avoid: "未判型直接洛必达",
+    steps: [
+      "检查定义域与分母",
+      "判定直接代入是否有效",
+      "约去公共因子或有理化",
+      "对化简后的式子取极限",
+    ],
+    topicIds: ["sequence", "function-limit", "operations", "infinity"],
+  },
+  {
+    id: "sides",
+    title: "分段与左右判定",
+    feature: "分段、绝对值、接点、间断分类",
+    reaction: "分开求左极限与右极限",
+    methods: ["分别取极限", "比较左右", "核对点值"],
+    avoid: "把左右极限取平均",
+    steps: [
+      "写出左侧表达式",
+      "写出右侧表达式",
+      "比较是否相等且有限",
+      "连续题再核对点值",
+    ],
+    topicIds: ["one-sided", "continuity", "discontinuity"],
+  },
+  {
+    id: "equiv",
+    title: "乘除型 0/0",
+    feature: "sin、tan、ln(1+x) 等小量相乘相除",
+    reaction: "识别主导阶次，使用等价无穷小",
+    methods: ["等价替换", "极限运算", "必要时洛必达"],
+    avoid: "在抵消的加减式中逐项替换",
+    steps: [
+      "确认每个内变量趋于零",
+      "替换乘除因子",
+      "保留系数与阶次",
+      "约分并取极限",
+    ],
+    topicIds: ["infinitesimal", "equivalent"],
+  },
+  {
+    id: "bounded",
+    title: "振荡与夹逼",
+    feature: "有界振荡 × 无穷小，或取整项",
+    reaction: "先估计绝对值，构造同极限上下界",
+    methods: ["绝对值上界", "夹逼定理"],
+    avoid: "拆成不存在的极限相乘",
+    steps: [
+      "找到振荡部分的界",
+      "将整体绝对值控制到简单函数",
+      "证明控制函数趋于零",
+    ],
+    topicIds: ["squeeze"],
+  },
+  {
+    id: "recursive",
+    title: "递推数列",
+    feature: "aₙ₊₁=F(aₙ)，通项难求",
+    reaction: "先证明单调有界，再解极限方程",
+    methods: ["数学归纳法", "单调有界", "极限方程"],
+    avoid: "只解方程就断言收敛",
+    steps: ["找不变区间", "证明单调性", "得到收敛性", "解方程并按区间舍根"],
+    topicIds: ["monotone"],
+  },
+  {
+    id: "power",
+    title: "1 的无穷次幂",
+    feature: "底数趋于 1，指数趋于无穷",
+    reaction: "取对数，把幂变成乘积",
+    methods: ["对数等价", "重要极限", "指数还原"],
+    avoid: "把底数的极限直接幂运算",
+    steps: ["验证底数为正", "取 ln", "比较 (底数−1)×指数", "指数还原"],
+    topicIds: ["important"],
+  },
+  {
+    id: "derivative",
+    title: "可求导的未定式",
+    feature: "0/0 或 ∞/∞，变形后适合求导",
+    reaction: "验证洛必达条件，再比较导数比",
+    methods: ["洛必达", "代数变形", "泰勒比较"],
+    avoid: "对整个商求导；每次不重新判型",
+    steps: ["判型", "验证可导与分母导数非零", "分别求导", "再次判型或求极限"],
+    topicIds: ["lhopital"],
+  },
+  {
+    id: "cancel",
+    title: "低阶抵消",
+    feature: "eˣ−1−x、sin x−x、多个小量差",
+    reaction: "用泰勒寻找第一个未抵消的阶次",
+    methods: ["泰勒展开", "必要时重复洛必达"],
+    avoid: "只保留一阶；加减项直接等价替换",
+    steps: [
+      "看分母需要的阶数",
+      "展开各项至足够阶",
+      "抵消共同项",
+      "比较剩余首项与余项",
+    ],
+    topicIds: ["taylor"],
+  },
 ];
-type QInput = [string,number,string,string,string[],string[],string,string,string,string];
-const questions:Question[]=[];
-function qs(topicId:string,typeId:string,items:QInput[]) {items.forEach((v,i)=>{const [prompt,level,answer,translation,hints,steps,fastest,alternative,pitfall,transfer]=v;const pattern=patterns.find(p=>p.id===typeId)!;const reaction=[pattern.reaction,...patterns.filter(p=>p.id!==typeId).slice(0,3).map(p=>p.reaction)];questions.push({id:`${topicId}-${i+1}`,topicId,typeId,level,prompt,answer,numeric:!['不存在','跳跃间断','可去间断','第二类间断','不充分','充分','同阶非等价','高阶','连续'].includes(answer),...(!['不存在','跳跃间断','可去间断','第二类间断','不充分','充分','同阶非等价','高阶','连续'].includes(answer)?{}:{options:answer.includes('间断')?['可去间断','跳跃间断','第二类间断','连续']:answer==='不存在'?['不存在','0','1','-1']:answer==='同阶非等价'||answer==='高阶'?['等价','同阶非等价','高阶','低阶']:['充分','不充分','必要且充分','无关']}),reaction,reactionAnswer:0,hints,translation,breakthrough:hints[1],steps,fastest,alternative,pitfall,transfer});});}
-qs('sequence','direct',[
-[m`求 $\lim_{n\to\infty}(2+1/n)$。`,1,'2','判断一个逐渐稳定的数列靠近哪里。',['把固定部分与变化部分分开。','1/n 趋于零。','2+0=2。'],['1/n→0。','由有限和的运算法则，极限为 2。'],'拆分常数与无穷小。','用 ε 定义取 N>1/ε 证明。','前几项不等于 2，不影响极限是 2。','把 1/n 换成 (-1)ⁿ/n，极限仍为 2。'],
-[m`求 $\lim_{n\to\infty}\frac{3n^2+1}{n^2+n}$。`,2,'3','比較分子分母的最高次增长。',['先比较次数。','同除 n²。',m`化为 $(3+1/n^2)/(1+1/n)$。`],['分子分母同除 n²。','小项趋于 0，分母趋于 1，得到 3。'],'最高次系数比。','分子减去分母的 3 倍，余项除以分母趋于零。','不能把 ∞/∞ 当作 1。','分母改为 n³，极限为 0。'],
-[m`数列 $a_n=(-1)^n+1/n$ 的极限是否存在？`,5,'不存在','判断不同子列是否逼近同一点。',['查看奇数项和偶数项。','分别令 n=2k 与 n=2k+1。','偶数项趋于 1，奇数项趋于 -1。'],['偶数子列极限为 1。','奇数子列极限为 -1。','收敛数列所有子列应趋于同一个值，故不存在。'],'用两个子列反证。','用 ε<1/2 说明任意尾部仍有相距约 2 的项。','有界不是收敛。','(-1)ⁿ/n 则可用夹逼证明趋于 0。']]);
-qs('function-limit','direct',[
-[m`求 $\lim_{x\to1}\frac{x^2-1}{x-1}$。`,2,'2','消掉去心邻域里的公共因子。',['直接代入为 0/0。','因式分解 x²−1。','x≠1 时原式=x+1。'],['x²−1=(x−1)(x+1)。','去心邻域约分。','x+1→2。'],'因式分解约分。','令 h=x−1，原式为 2+h。','在极限过程约分，不是声称 x=1 处原式有定义。','(x³−1)/(x−1) 的极限是 3。'],
-[m`求 $\lim_{x\to0}\frac{\sqrt{1+x}-1}{x}$。`,3,'0.5','把根式差变成可约分的乘积。',['利用共轭。','乘以 √(1+x)+1。','化为 1/(√(1+x)+1)。'],['分子分母乘共轭。','分子变成 x，约去。','分母趋于 2，结果 1/2。'],'共轭有理化。','用导数定义：√(1+x) 在 0 的导数为 1/2。','不要把 √(1+x) 拆成 1+√x。','√(1+ax) 的对应极限为 a/2。'],
-[m`求 $\lim_{x\to2}\frac{x^2-4}{x-2}$。`,1,'4','约去导致分母为零的因子。',['认出平方差。','x²−4=(x−2)(x+2)。','x+2→4。'],['在 x≠2 时约分得到 x+2。','极限为 4。'],'平方差公式。','令 x=2+h 得 4+h。','0/0 是未定式而非零。','一般 (x²−a²)/(x−a)→2a。']]);
-qs('one-sided','sides',[
-[m`$\lim_{x\to0}|x|/x$ 是否存在？`,3,'不存在','比较绝对值式的两个趋近方向。',['分别考虑 x>0 与 x<0。','左侧 |x|=-x。','左边 -1，右边 1。'],['x<0 时值为 -1。','x>0 时值为 1。','左右不等，双侧极限不存在。'],'拆左右。','构造 xₙ=1/n 与 yₙ=-1/n。','不能把 |x| 直接约为 x。','x/|x| 有同样的跳跃。'],
-[m`$f(x)=\begin{cases}2x+1&x<0\\x^2+b&x\ge0\end{cases}$。使 x→0 的极限存在，b=?`,4,'1','匹配分段函数左右高度。',['左极限是多少？','左侧趋于 1；右侧趋于 b。','令 b=1。'],['左极限 1。','右极限 b。','二者相等给出 b=1。'],'匹配左右极限。','连续条件也给出相同结果，因为 f(0)=b。','系数 2 不影响接点高度。','接点移到 1 时必须重新代入两段。'],
-[m`求 $\lim_{x\to0^-}|x|/x$。`,1,'-1','只计算左侧，不讨论右侧。',['x<0。','|x|=-x。','(-x)/x=-1。'],['左侧原式恒为 -1。','故左极限为 -1。'],'先判符号。','沿 x=-1/n 取值。','单侧极限存在不代表双侧存在。','右极限为 1。']]);
-qs('infinitesimal','equiv',[
-[m`x→0 时，2x 与 x 的关系是？`,1,'同阶非等价','判断两个趋零量的比值。',['计算 (2x)/x。','比值恒为 2。','非零有限常数表示同阶，等价还要求为 1。'],['比值为 2。','所以同阶但不等价。'],'看比值。','写成 2x=2·x。','同阶不代表等价。','sin(2x) 与 x 也同阶非等价。'],
-[m`求 $\lim_{x\to0}(1-\cos x)/x$。`,2,'0','比较二阶小量和一阶小量。',['余弦差是二阶。','1−cos x∼x²/2。','除以 x 得 x/2→0。'],['使用 1−cos x∼x²/2。','商等价于 x/2。','极限为 0。'],'阶次比较。','用 1−cos x=2sin²(x/2)。','1−cos x 不等价于 x。','分母换成 x²，结果为 1/2。'],
-[m`x→0 时，x³ 是 x 的哪类无穷小？`,3,'高阶','比较消失速度而非某个固定数值。',['计算 x³/x。','比值为 x²。','x²→0。'],['x³/x=x²→0。','故 x³=o(x)，是高阶无穷小。'],'比值趋零。','比较绝对值幂次。','阶数大意味着更小、更快趋零。','x 与 x³ 的关系反过来是低阶。']]);
-qs('infinity','direct',[
-[m`求 $\lim_{x\to+\infty}(\sqrt{x^2+x}-x)$。`,4,'0.5','处理两个无穷大的差。',['不能直接相减。','乘共轭。','化为 1/(√(1+1/x)+1)。'],['有理化得 x/(√(x²+x)+x)。','x>0，同除 x。','极限为 1/2。'],'有理化。','设 t=1/x，转成根式 0/0。','负无穷方向不能照搬。','√(x²+ax)−x 在正无穷处趋于 a/2。'],
-[m`求 $\lim_{x\to+\infty}\frac{2x^3+x}{x^3-1}$。`,2,'2','比较相同最高次数。',['分子分母都是三次。','同除 x³。','分母趋于 1。'],['化为 (2+1/x²)/(1−1/x³)。','由运算法则得 2。'],'最高次系数比。','用多项式长除。','∞/∞ 是未定式。','若分母次数更高，则极限为零。'],
-[m`求 $\lim_{x\to+\infty}\frac{x}{\sqrt{x^2+1}}$。`,5,'1','处理根号中最高次项的符号。',['提取 x²。','√(x²)=|x|。','正无穷方向 |x|=x。'],['根号写为 x√(1+1/x²)。','约分后趋于 1。'],'提最高次。','对比 x→−∞ 时极限为 -1。','漏掉绝对值会误判负无穷情形。','把分母换成 √(4x²+1)，正向为 1/2。']]);
-qs('equivalent','equiv',[
-[m`求 $\lim_{x\to0}\sin(3x)/x$。`,2,'3','正确保留复合自变量的系数。',['sin(3x)∼3x。','先乘除 3。','3·sin(3x)/(3x)→3。'],['3x→0。','使用等价 sin(3x)∼3x。','极限 3。'],'等价替换。','用第一个重要极限。','不是看到 sin 就替成 x，需保留内变量 3x。','sin(ax)/(bx)→a/b，b≠0。'],
-[m`求 $\lim_{x\to0}\ln(1+2x)/\sin(3x)$。`,4,String(2/3),'比较两个一阶无穷小的系数。',['分子分母分别等价。','ln(1+2x)∼2x；sin(3x)∼3x。','得到 2/3。'],['验证内变量都趋零。','乘除结构可替换。','约分得到 2/3。'],'一阶等价比。','洛必达得 [2/(1+2x)]/[3cos(3x)]→2/3。','必须在对数定义域内趋近。','将 sin(3x) 换成 tan(3x)，结果相同。'],
-[m`求 $\lim_{x\to0}(1-\cos(2x))/x^2$。`,3,'2','识别二阶等价并保留系数平方。',['1−cos u∼u²/2。','u=2x。','(2x)²/2=2x²。'],['1−cos(2x)∼2x²。','除以 x² 得 2。'],'二阶等价。','1−cos(2x)=2sin²x。','2x 的平方产生系数 4。','1−cos(ax) 与 x² 的比值趋于 a²/2。']]);
-qs('operations','direct',[
-[m`求 $\lim_{x\to2}(x^2+3x)$。`,1,'10','连续多项式可以直接代入。',['没有分母奇点。','x²→4，3x→6。','4+6=10。'],['多项式连续。','代入得到 10。'],'直接代入。','分别用和与积法则。','不必每个极限都洛必达。','x²+3x 在任意实数处都连续。'],
-[m`求 $\lim_{x\to1}(x^3-1)/(x-1)$。`,2,'3','把未定商化为连续多项式。',['立方差分解。','x³−1=(x−1)(x²+x+1)。','1+1+1=3。'],['去心邻域约分。','对 x²+x+1 取极限。','结果 3。'],'立方差。','用 x³ 的导数定义。','原式不能直接套分母非零的商法则。','(x⁴−1)/(x−1)→4。'],
-[m`仅知 $\lim(f+g)$ 存在，是否足以推出 $\lim f$ 与 $\lim g$ 各自存在？`,5,'不充分','判断运算法则能否逆推。',['找抵消的例子。',m`取 $f=\sin(1/x),g=-\sin(1/x)$。`,'和恒为零，两个函数却振荡。'],['构造互为相反数的振荡函数。','和的极限为 0，而各自无极限。','所以条件不充分。'],'反例。','数列取 (-1)ⁿ 与 -(-1)ⁿ 也成立。','运算法则的充分条件不能随意反用。','如果另知 f 有极限，则 g=(f+g)−f 也有极限。']]);
-qs('squeeze','bounded',[
-[m`求 $\lim_{x\to0}x\sin(1/x)$。`,3,'0','用幅度趋零压住振荡。',['正弦始终在 [-1,1]。','整体绝对值≤|x|。','|x|→0。'],['|xsin(1/x)|≤|x|。','由夹逼定理得 0。'],'绝对值估计。','上下界 -|x| 与 |x| 同趋于 0。','sin(1/x) 自身没有极限，不能拆乘积极限。','x²cos(1/x³) 也趋于 0。'],
-[m`求 $\lim_{x\to0}x^2\cos(1/x^3)$。`,2,'0','把二阶趋零因子作为界。',['余弦绝对值≤1。','整体绝对值≤x²。','x²→0。'],['取绝对值得到上界 x²。','夹逼得到 0。'],'有界乘无穷小。','用 ε 定义取 |x|<√ε。','余弦内层变化多快不影响其界。','任意有界 g，x²g(x)→0。'],
-[m`求 $\lim_{x\to0^+}x\lfloor1/x\rfloor$，其中 ⌊·⌋ 为向下取整。`,6,'1','利用取整与原数的距离不足 1。',['t−1<⌊t⌋≤t。','令 t=1/x，并乘正数 x。','1−x<x⌊1/x⌋≤1。'],['写出取整界。','x>0，乘 x 不改变不等号。','两端趋于 1，结果 1。'],'取整界夹逼。','令 ⌊1/x⌋=1/x−θ，0≤θ<1。','若 x<0，乘不等式要反向。','x⌈1/x⌉ 也趋于 1。']]);
-qs('monotone','recursive',[
-[m`$a_1=1,a_{n+1}=\sqrt{2+a_n}$，求极限。`,4,'2','先证收敛再解递推的稳定值。',['找区间 [1,2)。','在区间内递推保留区间且递增。','A²=A+2；结合 A≥1 舍去 -1。'],['归纳得 1≤aₙ<2。','2+aₙ>aₙ²，故递增。','单调有界保证收敛。','极限方程根为 2、-1，取 2。'],'不变区间加极限方程。','利用映射在 [1,2] 上导数绝对值<1 的压缩性（进阶）。','不能略过收敛性证明。','初值为 2 时是常数数列。'],
-[m`$a_1=1,a_{n+1}=(a_n+3)/2$，求极限。`,2,'3','识别向固定值收缩的递推。',['减去候选值 3。','aₙ₊₁−3=(aₙ−3)/2。','aₙ=3−2/2ⁿ⁻¹。'],['差值每次减半。','aₙ−3=-2·(1/2)ⁿ⁻¹→0。','极限为 3。'],'差值递推。','归纳证明递增且小于 3，再取极限。','只解 A=(A+3)/2 还不足以证明收敛。','系数绝对值小于 1 的线性递推可类似处理。'],
-[m`“单调递增的数列必收敛”是否充分？`,5,'不充分','检查是否缺少上界。',['递增可能无限增长。','反例 aₙ=n。','单调递增还需有上界。'],['数列 n 递增但趋于无穷。','结论不充分。'],'检查边界。','说明单调有界准则的两个条件缺一不可。','无上界时只有广义无穷趋势，非有限收敛。','单调递减还需有下界。']]);
-qs('important','power',[
-[m`求 $\lim_{x\to0}(1+2x)^{3/x}$，填写指数 A，使答案为 eᴬ。`,3,'6','把 1^∞ 型变成小量与指数的乘积。',['设原式为 y 并取 ln。','ln y=(3/x)ln(1+2x)。','ln(1+2x)∼2x，所以 A=6。'],['邻域内底数为正。','ln y→6。','y→e⁶，填写 6。'],'取对数加一阶等价。','重要极限 (1+u)¹/ᵘ→e，令 u=2x。','题目填写的是指数，而非 e 的数值。','(1+ax)ᵇ/ˣ→eᵃᵇ。'],
-[m`求 $\lim_{n\to\infty}(1+1/n)^n$，填写指数 A，使答案为 eᴬ。`,1,'1','认出复利模型。',['这是第二个重要极限。','u=1/n→0。','指数 n=1/u。'],['按标准重要极限结果为 e。','因此 A=1。'],'重要极限。','取对数 nln(1+1/n)→1。','底数趋于 1，整个幂不趋于 1。','(1+1/n)²ⁿ→e²。'],
-[m`求 $\lim_{x\to0}(\cos x)^{1/x^2}$，填写指数 A，使答案为 eᴬ。`,7,'-0.5','底数偏离 1 是二阶，需要与指数匹配。',['取 ln。','ln cos x∼cos x−1∼−x²/2。','ln y→−1/2。'],['在 0 附近 cos x>0。','ln cos x=-x²/2+o(x²)。','除以 x²→−1/2。','指数还原为 e⁻¹/²。'],'取对数与二阶等价。','洛必达计算 ln cos x/x²，导数比 -tan x/(2x)→-1/2。','不能把 cos x 替成 1 后直接运算。','(1−ax²)¹/ˣ²→e⁻ᵃ。']]);
-qs('lhopital','derivative',[
-[m`求 $\lim_{x\to0}(e^x-1)/x$。`,2,'1','验证 0/0 后比较导数。',['分子分母都趋零。','导数比为 eˣ/1。','eˣ→1。'],['满足 0/0、可导、分母导数非零。','洛必达得到 lim eˣ=1。'],'一次洛必达。','等价 eˣ−1∼x 更直接。','不能对整个商求导。','(eᵃˣ−1)/x→a。'],
-[m`求 $\lim_{x\to+\infty}\ln x/x$。`,4,'0','比较对数与线性增长。',['是 ∞/∞ 型。','导数比为 (1/x)/1。','1/x→0。'],['在正无穷邻域均可导，分母导数为 1。','导数比趋于 0。','原商极限为 0。'],'一次洛必达。','用 ln x 的积分估计证明低于 x 的线性增长。','∞/∞ 不意味着结果为 1。','ln x/xᵅ→0，α>0。'],
-[m`求 $\lim_{x\to0}(e^x-1-x)/x^2$。`,3,'0.5','连续检查两次未定式。',['是 0/0。','一次后 (eˣ−1)/(2x) 仍为 0/0。','再求导得到 eˣ/2。'],['第一次洛必达。','重新确认 0/0。','第二次得 eˣ/2→1/2。'],'两次洛必达。','泰勒一次显示二阶项，效率更高。','每一次都要重新验条件。','减去 x²/2 后，需看三阶项。']]);
-qs('taylor','cancel',[
-[m`求 $\lim_{x\to0}(e^x-1-x)/x^2$。`,3,'0.5','一阶项抵消后寻找二阶首项。',['分母决定要看二阶。','eˣ=1+x+x²/2+o(x²)。','分子剩 x²/2+o(x²)。'],['展开至二阶。','抵消 1 与 x。','除以 x²，余项趋零。','答案 1/2。'],'泰勒二阶展开。','两次洛必达也可，但不能忽略逐次条件。','eˣ−1∼x 不能直接用于 eˣ−1−x。','换成 ln(1+x)−x，结果 -1/2。'],
-[m`求 $\lim_{x\to0}(\sin x-x)/x^3$。`,4,String(-1/6),'必须保留到三阶才看见首项。',['sin x 的二阶系数为零。','sin x=x−x³/6+o(x³)。','抵消后首项 -x³/6。'],['使用三阶泰勒。','除以 x³ 得 -1/6+o(1)。','极限 -1/6。'],'三阶展开。','三次洛必达，可验证同一结果。','直接替 sin x∼x 会丢失全部有效信息。','(tan x−x)/x³→1/3。'],
-[m`求 $\lim_{x\to0}(e^x-1-\sin x)/x^2$。`,6,'0.5','比较两个函数抵消后的剩余阶次。',['都展开到二阶。','eˣ=1+x+x²/2+o(x²)，sin x=x+o(x²)。','相减后剩 x²/2。'],['展开两项到足够阶。','常数和一阶抵消。','分子=x²/2+o(x²)。','结果 1/2。'],'匹配共同阶次。','两次洛必达得到 (eˣ+sin x)/2→1/2。','余项必须同阶有效。','再减去 x²/2，分母改成 x³，极限为 1/3。']]);
-qs('continuity','sides',[
-[m`$f(x)=\sin x/x$（x≠0），使 f 在 0 连续，应取 f(0)=?`,1,'1','把点值补成附近的共同趋势。',['连续要求点值等于极限。','sin x/x→1。','所以补 1。'],['左右极限都为 1。','定义 f(0)=1。','则三个连续条件成立。'],'用极限补点。','重要极限。','不能补成 0，因为分子趋于零但比值趋于 1。','(eˣ−1)/x 也可补 1。'],
-[m`f 在 [0,1] 连续且 f(0)f(1)<0，是否足以保证 (0,1) 内至少一个零点？`,4,'充分','核对零点定理的条件。',['连续且端点异号。','应用介值性。','值从负变正必须经过 0。'],['0 介于两端函数值之间。','由介值定理存在内点 c，f(c)=0。'],'零点定理。','用二分法构造零点（需完整论证极限）。','至少一个不是唯一一个。','若再有严格单调，可得唯一零点。'],
-[m`$f(x)=\begin{cases}ax+1&x<1\\x^2&x\ge1\end{cases}$ 在 1 连续，a=?`,5,'0','同时匹配左右极限与点值。',['左极限 a+1。','右极限与点值均为 1。','a+1=1。'],['计算左极限 a+1。','右极限=点值=1。','解出 a=0。'],'连续三条件。','直接看接点的两侧高度。','连续不意味着在接点可导。','a=0 时左导数 0、右导数 2，故不可导。']]);
-qs('discontinuity','sides',[
-[m`$f(x)=(x^2-1)/(x-1)$ 在未定义的 x=1 属于哪类间断？`,2,'可去间断','判断能否通过补一个点修复。',['约分后是 x+1。','左右极限都为 2。','补 f(1)=2 可连续。'],['极限存在且有限。','点处未定义，可补成共同极限。','属于可去间断。'],'左右共同有限极限。','因式分解。','函数值缺失并不意味着极限不存在。','若原本 f(1)=5，也仍为可去间断。'],
-[m`$f(x)=|x|/x$ 在 0 属于哪类间断？`,3,'跳跃间断','两个方向都有限但高度不同。',['左 -1，右 1。','左右都存在且有限。','不相等，故跳跃。'],['求左、右极限。','均有限且不相等。','为跳跃间断。'],'左右比较。','沿正负数列取值。','不是可去，单点补值无法连接两侧。','分段常数 0 与 1 也形成跳跃。'],
-[m`$f(x)=e^{1/x}$ 在 0 属于哪类间断？`,6,'第二类间断','识别某侧不具有有限极限。',['1/x 左趋于 -∞，右趋于 +∞。','指数左趋于 0，右趋于 +∞。','右侧没有有限极限。'],['左极限为 0。','右侧无穷发散。','至少一侧无有限极限，是第二类间断。'],'先左右，再有限性。','与 1/x 的无穷间断对比。','有限的左极限不够判第一类。','sin(1/x) 的振荡也是第二类。']]);
-const formulas:Formula[]=teaching.map(t=>({id:`formula-${t.id}`,topicId:t.id,name:t.title,latex:t.formula,meaning:t.intuition,conditions:t.conditions,cue:t.cue,cannot:t.contrast,mistake:t.trap,related:t.prerequisites.map(x=>`formula-${x}`)}));
-const chapters=[{id:'limits',title:'函数、极限与连续',topics:teaching.map(x=>x.title),available:true},...[
-['derivatives','一元函数微分学','导数定义|左右导数|微分|复合函数求导|隐函数求导|参数方程求导|高阶导数'],
-['mean-value','中值定理与导数应用','罗尔定理|拉格朗日中值定理|柯西中值定理|泰勒中值定理|单调性|极值|最值|凹凸性|拐点|渐近线|曲率'],
-['integrals','一元函数积分学','不定积分|换元积分|分部积分|有理函数积分|定积分|反常积分|积分中值定理|定积分应用'],
-['ode','常微分方程','可分离变量|一阶线性|二阶常系数'],['geometry','向量与空间解析几何','向量代数|直线与平面|曲线与曲面'],
-['multivariable','多元函数微分学','多元函数极限|多元函数连续|偏导|全微分|多元复合函数|隐函数|方向导数|梯度|多元极值|条件极值'],
-['multiple-integrals','重积分','二重积分|三重积分'],['line-surface','曲线与曲面积分','曲线积分|曲面积分|格林公式|高斯公式|斯托克斯公式'],
-['series','无穷级数','数项级数|正项级数|交错级数|绝对收敛|条件收敛|幂级数|函数展开|傅里叶级数']
-].map(([id,title,names])=>({id,title,topics:names.split('|'),available:false}))];
-questions.forEach((q,i)=>{const shift=i%4; q.reaction=[...q.reaction.slice(4-shift),...q.reaction.slice(0,4-shift)];q.reactionAnswer=shift;});
-export const catalog:Catalog={topics,questions,patterns,formulas,chapters};
+type QInput = [
+  string,
+  number,
+  string,
+  string,
+  string[],
+  string[],
+  string,
+  string,
+  string,
+  string,
+];
+const questions: Question[] = [];
+function qs(topicId: string, typeId: string, items: QInput[]) {
+  items.forEach((v, i) => {
+    const [
+      prompt,
+      level,
+      answer,
+      translation,
+      hints,
+      steps,
+      fastest,
+      alternative,
+      pitfall,
+      transfer,
+    ] = v;
+    const pattern = patterns.find((p) => p.id === typeId)!;
+    const reaction = [
+      pattern.reaction,
+      ...patterns
+        .filter((p) => p.id !== typeId)
+        .slice(0, 3)
+        .map((p) => p.reaction),
+    ];
+    questions.push({
+      id: `${topicId}-${i + 1}`,
+      topicId,
+      typeId,
+      level,
+      prompt,
+      answer,
+      numeric: ![
+        "不存在",
+        "跳跃间断",
+        "可去间断",
+        "第二类间断",
+        "不充分",
+        "充分",
+        "同阶非等价",
+        "高阶",
+        "连续",
+      ].includes(answer),
+      ...(![
+        "不存在",
+        "跳跃间断",
+        "可去间断",
+        "第二类间断",
+        "不充分",
+        "充分",
+        "同阶非等价",
+        "高阶",
+        "连续",
+      ].includes(answer)
+        ? {}
+        : {
+            options: answer.includes("间断")
+              ? ["可去间断", "跳跃间断", "第二类间断", "连续"]
+              : answer === "不存在"
+                ? ["不存在", "0", "1", "-1"]
+                : answer === "同阶非等价" || answer === "高阶"
+                  ? ["等价", "同阶非等价", "高阶", "低阶"]
+                  : ["充分", "不充分", "必要且充分", "无关"],
+          }),
+      reaction,
+      reactionAnswer: 0,
+      hints,
+      translation,
+      breakthrough: hints[1],
+      steps,
+      fastest,
+      alternative,
+      pitfall,
+      transfer,
+    });
+  });
+}
+qs("sequence", "direct", [
+  [
+    m`求 $\lim_{n\to\infty}(2+1/n)$。`,
+    1,
+    "2",
+    "判断一个逐渐稳定的数列靠近哪里。",
+    ["把固定部分与变化部分分开。", "1/n 趋于零。", "2+0=2。"],
+    ["1/n→0。", "由有限和的运算法则，极限为 2。"],
+    "拆分常数与无穷小。",
+    "用 ε 定义取 N>1/ε 证明。",
+    "前几项不等于 2，不影响极限是 2。",
+    "把 1/n 换成 (-1)ⁿ/n，极限仍为 2。",
+  ],
+  [
+    m`求 $\lim_{n\to\infty}\frac{3n^2+1}{n^2+n}$。`,
+    2,
+    "3",
+    "比較分子分母的最高次增长。",
+    ["先比较次数。", "同除 n²。", m`化为 $(3+1/n^2)/(1+1/n)$。`],
+    ["分子分母同除 n²。", "小项趋于 0，分母趋于 1，得到 3。"],
+    "最高次系数比。",
+    "分子减去分母的 3 倍，余项除以分母趋于零。",
+    "不能把 ∞/∞ 当作 1。",
+    "分母改为 n³，极限为 0。",
+  ],
+  [
+    m`数列 $a_n=(-1)^n+1/n$ 的极限是否存在？`,
+    5,
+    "不存在",
+    "判断不同子列是否逼近同一点。",
+    [
+      "查看奇数项和偶数项。",
+      "分别令 n=2k 与 n=2k+1。",
+      "偶数项趋于 1，奇数项趋于 -1。",
+    ],
+    [
+      "偶数子列极限为 1。",
+      "奇数子列极限为 -1。",
+      "收敛数列所有子列应趋于同一个值，故不存在。",
+    ],
+    "用两个子列反证。",
+    "用 ε<1/2 说明任意尾部仍有相距约 2 的项。",
+    "有界不是收敛。",
+    "(-1)ⁿ/n 则可用夹逼证明趋于 0。",
+  ],
+]);
+qs("function-limit", "direct", [
+  [
+    m`求 $\lim_{x\to1}\frac{x^2-1}{x-1}$。`,
+    2,
+    "2",
+    "消掉去心邻域里的公共因子。",
+    ["直接代入为 0/0。", "因式分解 x²−1。", "x≠1 时原式=x+1。"],
+    ["x²−1=(x−1)(x+1)。", "去心邻域约分。", "x+1→2。"],
+    "因式分解约分。",
+    "令 h=x−1，原式为 2+h。",
+    "在极限过程约分，不是声称 x=1 处原式有定义。",
+    "(x³−1)/(x−1) 的极限是 3。",
+  ],
+  [
+    m`求 $\lim_{x\to0}\frac{\sqrt{1+x}-1}{x}$。`,
+    3,
+    "0.5",
+    "把根式差变成可约分的乘积。",
+    ["利用共轭。", "乘以 √(1+x)+1。", "化为 1/(√(1+x)+1)。"],
+    ["分子分母乘共轭。", "分子变成 x，约去。", "分母趋于 2，结果 1/2。"],
+    "共轭有理化。",
+    "用导数定义：√(1+x) 在 0 的导数为 1/2。",
+    "不要把 √(1+x) 拆成 1+√x。",
+    "√(1+ax) 的对应极限为 a/2。",
+  ],
+  [
+    m`求 $\lim_{x\to2}\frac{x^2-4}{x-2}$。`,
+    1,
+    "4",
+    "约去导致分母为零的因子。",
+    ["认出平方差。", "x²−4=(x−2)(x+2)。", "x+2→4。"],
+    ["在 x≠2 时约分得到 x+2。", "极限为 4。"],
+    "平方差公式。",
+    "令 x=2+h 得 4+h。",
+    "0/0 是未定式而非零。",
+    "一般 (x²−a²)/(x−a)→2a。",
+  ],
+]);
+qs("one-sided", "sides", [
+  [
+    m`$\lim_{x\to0}|x|/x$ 是否存在？`,
+    3,
+    "不存在",
+    "比较绝对值式的两个趋近方向。",
+    ["分别考虑 x>0 与 x<0。", "左侧 |x|=-x。", "左边 -1，右边 1。"],
+    ["x<0 时值为 -1。", "x>0 时值为 1。", "左右不等，双侧极限不存在。"],
+    "拆左右。",
+    "构造 xₙ=1/n 与 yₙ=-1/n。",
+    "不能把 |x| 直接约为 x。",
+    "x/|x| 有同样的跳跃。",
+  ],
+  [
+    m`$f(x)=\begin{cases}2x+1&x<0\\x^2+b&x\ge0\end{cases}$。使 x→0 的极限存在，b=?`,
+    4,
+    "1",
+    "匹配分段函数左右高度。",
+    ["左极限是多少？", "左侧趋于 1；右侧趋于 b。", "令 b=1。"],
+    ["左极限 1。", "右极限 b。", "二者相等给出 b=1。"],
+    "匹配左右极限。",
+    "连续条件也给出相同结果，因为 f(0)=b。",
+    "系数 2 不影响接点高度。",
+    "接点移到 1 时必须重新代入两段。",
+  ],
+  [
+    m`求 $\lim_{x\to0^-}|x|/x$。`,
+    1,
+    "-1",
+    "只计算左侧，不讨论右侧。",
+    ["x<0。", "|x|=-x。", "(-x)/x=-1。"],
+    ["左侧原式恒为 -1。", "故左极限为 -1。"],
+    "先判符号。",
+    "沿 x=-1/n 取值。",
+    "单侧极限存在不代表双侧存在。",
+    "右极限为 1。",
+  ],
+]);
+qs("infinitesimal", "equiv", [
+  [
+    m`x→0 时，2x 与 x 的关系是？`,
+    1,
+    "同阶非等价",
+    "判断两个趋零量的比值。",
+    ["计算 (2x)/x。", "比值恒为 2。", "非零有限常数表示同阶，等价还要求为 1。"],
+    ["比值为 2。", "所以同阶但不等价。"],
+    "看比值。",
+    "写成 2x=2·x。",
+    "同阶不代表等价。",
+    "sin(2x) 与 x 也同阶非等价。",
+  ],
+  [
+    m`求 $\lim_{x\to0}(1-\cos x)/x$。`,
+    2,
+    "0",
+    "比较二阶小量和一阶小量。",
+    ["余弦差是二阶。", "1−cos x∼x²/2。", "除以 x 得 x/2→0。"],
+    ["使用 1−cos x∼x²/2。", "商等价于 x/2。", "极限为 0。"],
+    "阶次比较。",
+    "用 1−cos x=2sin²(x/2)。",
+    "1−cos x 不等价于 x。",
+    "分母换成 x²，结果为 1/2。",
+  ],
+  [
+    m`x→0 时，x³ 是 x 的哪类无穷小？`,
+    3,
+    "高阶",
+    "比较消失速度而非某个固定数值。",
+    ["计算 x³/x。", "比值为 x²。", "x²→0。"],
+    ["x³/x=x²→0。", "故 x³=o(x)，是高阶无穷小。"],
+    "比值趋零。",
+    "比较绝对值幂次。",
+    "阶数大意味着更小、更快趋零。",
+    "x 与 x³ 的关系反过来是低阶。",
+  ],
+]);
+qs("infinity", "direct", [
+  [
+    m`求 $\lim_{x\to+\infty}(\sqrt{x^2+x}-x)$。`,
+    4,
+    "0.5",
+    "处理两个无穷大的差。",
+    ["不能直接相减。", "乘共轭。", "化为 1/(√(1+1/x)+1)。"],
+    ["有理化得 x/(√(x²+x)+x)。", "x>0，同除 x。", "极限为 1/2。"],
+    "有理化。",
+    "设 t=1/x，转成根式 0/0。",
+    "负无穷方向不能照搬。",
+    "√(x²+ax)−x 在正无穷处趋于 a/2。",
+  ],
+  [
+    m`求 $\lim_{x\to+\infty}\frac{2x^3+x}{x^3-1}$。`,
+    2,
+    "2",
+    "比较相同最高次数。",
+    ["分子分母都是三次。", "同除 x³。", "分母趋于 1。"],
+    ["化为 (2+1/x²)/(1−1/x³)。", "由运算法则得 2。"],
+    "最高次系数比。",
+    "用多项式长除。",
+    "∞/∞ 是未定式。",
+    "若分母次数更高，则极限为零。",
+  ],
+  [
+    m`求 $\lim_{x\to+\infty}\frac{x}{\sqrt{x^2+1}}$。`,
+    5,
+    "1",
+    "处理根号中最高次项的符号。",
+    ["提取 x²。", "√(x²)=|x|。", "正无穷方向 |x|=x。"],
+    ["根号写为 x√(1+1/x²)。", "约分后趋于 1。"],
+    "提最高次。",
+    "对比 x→−∞ 时极限为 -1。",
+    "漏掉绝对值会误判负无穷情形。",
+    "把分母换成 √(4x²+1)，正向为 1/2。",
+  ],
+]);
+qs("equivalent", "equiv", [
+  [
+    m`求 $\lim_{x\to0}\sin(3x)/x$。`,
+    2,
+    "3",
+    "正确保留复合自变量的系数。",
+    ["sin(3x)∼3x。", "先乘除 3。", "3·sin(3x)/(3x)→3。"],
+    ["3x→0。", "使用等价 sin(3x)∼3x。", "极限 3。"],
+    "等价替换。",
+    "用第一个重要极限。",
+    "不是看到 sin 就替成 x，需保留内变量 3x。",
+    "sin(ax)/(bx)→a/b，b≠0。",
+  ],
+  [
+    m`求 $\lim_{x\to0}\ln(1+2x)/\sin(3x)$。`,
+    4,
+    String(2 / 3),
+    "比较两个一阶无穷小的系数。",
+    ["分子分母分别等价。", "ln(1+2x)∼2x；sin(3x)∼3x。", "得到 2/3。"],
+    ["验证内变量都趋零。", "乘除结构可替换。", "约分得到 2/3。"],
+    "一阶等价比。",
+    "洛必达得 [2/(1+2x)]/[3cos(3x)]→2/3。",
+    "必须在对数定义域内趋近。",
+    "将 sin(3x) 换成 tan(3x)，结果相同。",
+  ],
+  [
+    m`求 $\lim_{x\to0}(1-\cos(2x))/x^2$。`,
+    3,
+    "2",
+    "识别二阶等价并保留系数平方。",
+    ["1−cos u∼u²/2。", "u=2x。", "(2x)²/2=2x²。"],
+    ["1−cos(2x)∼2x²。", "除以 x² 得 2。"],
+    "二阶等价。",
+    "1−cos(2x)=2sin²x。",
+    "2x 的平方产生系数 4。",
+    "1−cos(ax) 与 x² 的比值趋于 a²/2。",
+  ],
+]);
+qs("operations", "direct", [
+  [
+    m`求 $\lim_{x\to2}(x^2+3x)$。`,
+    1,
+    "10",
+    "连续多项式可以直接代入。",
+    ["没有分母奇点。", "x²→4，3x→6。", "4+6=10。"],
+    ["多项式连续。", "代入得到 10。"],
+    "直接代入。",
+    "分别用和与积法则。",
+    "不必每个极限都洛必达。",
+    "x²+3x 在任意实数处都连续。",
+  ],
+  [
+    m`求 $\lim_{x\to1}(x^3-1)/(x-1)$。`,
+    2,
+    "3",
+    "把未定商化为连续多项式。",
+    ["立方差分解。", "x³−1=(x−1)(x²+x+1)。", "1+1+1=3。"],
+    ["去心邻域约分。", "对 x²+x+1 取极限。", "结果 3。"],
+    "立方差。",
+    "用 x³ 的导数定义。",
+    "原式不能直接套分母非零的商法则。",
+    "(x⁴−1)/(x−1)→4。",
+  ],
+  [
+    m`仅知 $\lim(f+g)$ 存在，是否足以推出 $\lim f$ 与 $\lim g$ 各自存在？`,
+    5,
+    "不充分",
+    "判断运算法则能否逆推。",
+    [
+      "找抵消的例子。",
+      m`取 $f=\sin(1/x),g=-\sin(1/x)$。`,
+      "和恒为零，两个函数却振荡。",
+    ],
+    [
+      "构造互为相反数的振荡函数。",
+      "和的极限为 0，而各自无极限。",
+      "所以条件不充分。",
+    ],
+    "反例。",
+    "数列取 (-1)ⁿ 与 -(-1)ⁿ 也成立。",
+    "运算法则的充分条件不能随意反用。",
+    "如果另知 f 有极限，则 g=(f+g)−f 也有极限。",
+  ],
+]);
+qs("squeeze", "bounded", [
+  [
+    m`求 $\lim_{x\to0}x\sin(1/x)$。`,
+    3,
+    "0",
+    "用幅度趋零压住振荡。",
+    ["正弦始终在 [-1,1]。", "整体绝对值≤|x|。", "|x|→0。"],
+    ["|xsin(1/x)|≤|x|。", "由夹逼定理得 0。"],
+    "绝对值估计。",
+    "上下界 -|x| 与 |x| 同趋于 0。",
+    "sin(1/x) 自身没有极限，不能拆乘积极限。",
+    "x²cos(1/x³) 也趋于 0。",
+  ],
+  [
+    m`求 $\lim_{x\to0}x^2\cos(1/x^3)$。`,
+    2,
+    "0",
+    "把二阶趋零因子作为界。",
+    ["余弦绝对值≤1。", "整体绝对值≤x²。", "x²→0。"],
+    ["取绝对值得到上界 x²。", "夹逼得到 0。"],
+    "有界乘无穷小。",
+    "用 ε 定义取 |x|<√ε。",
+    "余弦内层变化多快不影响其界。",
+    "任意有界 g，x²g(x)→0。",
+  ],
+  [
+    m`求 $\lim_{x\to0^+}x\lfloor1/x\rfloor$，其中 ⌊·⌋ 为向下取整。`,
+    6,
+    "1",
+    "利用取整与原数的距离不足 1。",
+    ["t−1<⌊t⌋≤t。", "令 t=1/x，并乘正数 x。", "1−x<x⌊1/x⌋≤1。"],
+    ["写出取整界。", "x>0，乘 x 不改变不等号。", "两端趋于 1，结果 1。"],
+    "取整界夹逼。",
+    "令 ⌊1/x⌋=1/x−θ，0≤θ<1。",
+    "若 x<0，乘不等式要反向。",
+    "x⌈1/x⌉ 也趋于 1。",
+  ],
+]);
+qs("monotone", "recursive", [
+  [
+    m`$a_1=1,a_{n+1}=\sqrt{2+a_n}$，求极限。`,
+    4,
+    "2",
+    "先证收敛再解递推的稳定值。",
+    [
+      "找区间 [1,2)。",
+      "在区间内递推保留区间且递增。",
+      "A²=A+2；结合 A≥1 舍去 -1。",
+    ],
+    [
+      "归纳得 1≤aₙ<2。",
+      "2+aₙ>aₙ²，故递增。",
+      "单调有界保证收敛。",
+      "极限方程根为 2、-1，取 2。",
+    ],
+    "不变区间加极限方程。",
+    "利用映射在 [1,2] 上导数绝对值<1 的压缩性（进阶）。",
+    "不能略过收敛性证明。",
+    "初值为 2 时是常数数列。",
+  ],
+  [
+    m`$a_1=1,a_{n+1}=(a_n+3)/2$，求极限。`,
+    2,
+    "3",
+    "识别向固定值收缩的递推。",
+    ["减去候选值 3。", "aₙ₊₁−3=(aₙ−3)/2。", "aₙ=3−2/2ⁿ⁻¹。"],
+    ["差值每次减半。", "aₙ−3=-2·(1/2)ⁿ⁻¹→0。", "极限为 3。"],
+    "差值递推。",
+    "归纳证明递增且小于 3，再取极限。",
+    "只解 A=(A+3)/2 还不足以证明收敛。",
+    "系数绝对值小于 1 的线性递推可类似处理。",
+  ],
+  [
+    m`“单调递增的数列必收敛”是否充分？`,
+    5,
+    "不充分",
+    "检查是否缺少上界。",
+    ["递增可能无限增长。", "反例 aₙ=n。", "单调递增还需有上界。"],
+    ["数列 n 递增但趋于无穷。", "结论不充分。"],
+    "检查边界。",
+    "说明单调有界准则的两个条件缺一不可。",
+    "无上界时只有广义无穷趋势，非有限收敛。",
+    "单调递减还需有下界。",
+  ],
+]);
+qs("important", "power", [
+  [
+    m`求 $\lim_{x\to0}(1+2x)^{3/x}$，填写指数 A，使答案为 eᴬ。`,
+    3,
+    "6",
+    "把 1^∞ 型变成小量与指数的乘积。",
+    ["设原式为 y 并取 ln。", "ln y=(3/x)ln(1+2x)。", "ln(1+2x)∼2x，所以 A=6。"],
+    ["邻域内底数为正。", "ln y→6。", "y→e⁶，填写 6。"],
+    "取对数加一阶等价。",
+    "重要极限 (1+u)¹/ᵘ→e，令 u=2x。",
+    "题目填写的是指数，而非 e 的数值。",
+    "(1+ax)ᵇ/ˣ→eᵃᵇ。",
+  ],
+  [
+    m`求 $\lim_{n\to\infty}(1+1/n)^n$，填写指数 A，使答案为 eᴬ。`,
+    1,
+    "1",
+    "认出复利模型。",
+    ["这是第二个重要极限。", "u=1/n→0。", "指数 n=1/u。"],
+    ["按标准重要极限结果为 e。", "因此 A=1。"],
+    "重要极限。",
+    "取对数 nln(1+1/n)→1。",
+    "底数趋于 1，整个幂不趋于 1。",
+    "(1+1/n)²ⁿ→e²。",
+  ],
+  [
+    m`求 $\lim_{x\to0}\left[e^{1/2}(\cos x)^{1/x^2}\right]^{1/x^2}$，填写指数 A，使答案为 eᴬ。`,
+    7,
+    String(-1 / 12),
+    "内层先趋于 1，外层又形成 1 的无穷次幂；必须保留四阶信息。",
+    [
+      "设整体为 y，先取 ln，把两层指数都化成乘除。",
+      m`$\ln y=\frac{\ln\cos x+x^2/2}{x^4}$。`,
+      m`$\ln\cos x=-x^2/2-x^4/12+o(x^4)$。`,
+    ],
+    [
+      "在 0 附近 cos x>0。",
+      m`由 $\cos x=1-x^2/2+x^4/24+o(x^4)$ 与 $\ln(1+u)=u-u^2/2+o(u^2)$ 得 $\ln\cos x=-x^2/2-x^4/12+o(x^4)$。`,
+      "取对数后，二阶项再次抵消，只剩 -x⁴/12+o(x⁴)。",
+      "除以 x⁴ 得 -1/12，指数还原为 e 的 -1/12 次幂。",
+    ],
+    "一次对数转换后，用四阶泰勒直接寻找未抵消项。",
+    "也可对 (ln cos x+x²/2)/x⁴ 用洛必达，但需要重复判型并计算多阶导数，步骤更长。",
+    "只知道 ln cos x∼-x²/2 不够；二阶主项会被抵消。不能把内层的极限 1 代进外层。",
+    "把外层指数换成 2/x²，答案指数变为 -1/6；这是控制抵消阶次的综合训练。",
+  ],
+]);
+qs("lhopital", "derivative", [
+  [
+    m`求 $\lim_{x\to0}(e^x-1)/x$。`,
+    2,
+    "1",
+    "验证 0/0 后比较导数。",
+    ["分子分母都趋零。", "导数比为 eˣ/1。", "eˣ→1。"],
+    ["满足 0/0、可导、分母导数非零。", "洛必达得到 lim eˣ=1。"],
+    "一次洛必达。",
+    "等价 eˣ−1∼x 更直接。",
+    "不能对整个商求导。",
+    "(eᵃˣ−1)/x→a。",
+  ],
+  [
+    m`求 $\lim_{x\to+\infty}\ln x/x$。`,
+    4,
+    "0",
+    "比较对数与线性增长。",
+    ["是 ∞/∞ 型。", "导数比为 (1/x)/1。", "1/x→0。"],
+    ["在正无穷邻域均可导，分母导数为 1。", "导数比趋于 0。", "原商极限为 0。"],
+    "一次洛必达。",
+    "用 ln x 的积分估计证明低于 x 的线性增长。",
+    "∞/∞ 不意味着结果为 1。",
+    "ln x/xᵅ→0，α>0。",
+  ],
+  [
+    m`求 $\lim_{x\to0}(e^x-1-x)/x^2$。`,
+    3,
+    "0.5",
+    "连续检查两次未定式。",
+    ["是 0/0。", "一次后 (eˣ−1)/(2x) 仍为 0/0。", "再求导得到 eˣ/2。"],
+    ["第一次洛必达。", "重新确认 0/0。", "第二次得 eˣ/2→1/2。"],
+    "两次洛必达。",
+    "泰勒一次显示二阶项，效率更高。",
+    "每一次都要重新验条件。",
+    "减去 x²/2 后，需看三阶项。",
+  ],
+]);
+qs("taylor", "cancel", [
+  [
+    m`求 $\lim_{x\to0}(e^x-1-x)/x^2$。`,
+    3,
+    "0.5",
+    "一阶项抵消后寻找二阶首项。",
+    ["分母决定要看二阶。", "eˣ=1+x+x²/2+o(x²)。", "分子剩 x²/2+o(x²)。"],
+    ["展开至二阶。", "抵消 1 与 x。", "除以 x²，余项趋零。", "答案 1/2。"],
+    "泰勒二阶展开。",
+    "两次洛必达也可，但不能忽略逐次条件。",
+    "eˣ−1∼x 不能直接用于 eˣ−1−x。",
+    "换成 ln(1+x)−x，结果 -1/2。",
+  ],
+  [
+    m`求 $\lim_{x\to0}(\sin x-x)/x^3$。`,
+    4,
+    String(-1 / 6),
+    "必须保留到三阶才看见首项。",
+    ["sin x 的二阶系数为零。", "sin x=x−x³/6+o(x³)。", "抵消后首项 -x³/6。"],
+    ["使用三阶泰勒。", "除以 x³ 得 -1/6+o(1)。", "极限 -1/6。"],
+    "三阶展开。",
+    "三次洛必达，可验证同一结果。",
+    "直接替 sin x∼x 会丢失全部有效信息。",
+    "(tan x−x)/x³→1/3。",
+  ],
+  [
+    m`求 $\lim_{x\to0}(e^x-1-\sin x)/x^2$。`,
+    6,
+    "0.5",
+    "比较两个函数抵消后的剩余阶次。",
+    ["都展开到二阶。", "eˣ=1+x+x²/2+o(x²)，sin x=x+o(x²)。", "相减后剩 x²/2。"],
+    [
+      "展开两项到足够阶。",
+      "常数和一阶抵消。",
+      "分子=x²/2+o(x²)。",
+      "结果 1/2。",
+    ],
+    "匹配共同阶次。",
+    "两次洛必达得到 (eˣ+sin x)/2→1/2。",
+    "余项必须同阶有效。",
+    "再减去 x²/2，分母改成 x³，极限为 1/3。",
+  ],
+]);
+qs("continuity", "sides", [
+  [
+    m`$f(x)=\sin x/x$（x≠0），使 f 在 0 连续，应取 f(0)=?`,
+    1,
+    "1",
+    "把点值补成附近的共同趋势。",
+    ["连续要求点值等于极限。", "sin x/x→1。", "所以补 1。"],
+    ["左右极限都为 1。", "定义 f(0)=1。", "则三个连续条件成立。"],
+    "用极限补点。",
+    "重要极限。",
+    "不能补成 0，因为分子趋于零但比值趋于 1。",
+    "(eˣ−1)/x 也可补 1。",
+  ],
+  [
+    m`f 在 [0,1] 连续且 f(0)f(1)<0，是否足以保证 (0,1) 内至少一个零点？`,
+    4,
+    "充分",
+    "核对零点定理的条件。",
+    ["连续且端点异号。", "应用介值性。", "值从负变正必须经过 0。"],
+    ["0 介于两端函数值之间。", "由介值定理存在内点 c，f(c)=0。"],
+    "零点定理。",
+    "用二分法构造零点（需完整论证极限）。",
+    "至少一个不是唯一一个。",
+    "若再有严格单调，可得唯一零点。",
+  ],
+  [
+    m`$f(x)=\begin{cases}ax+1&x<1\\x^2&x\ge1\end{cases}$ 在 1 连续，a=?`,
+    5,
+    "0",
+    "同时匹配左右极限与点值。",
+    ["左极限 a+1。", "右极限与点值均为 1。", "a+1=1。"],
+    ["计算左极限 a+1。", "右极限=点值=1。", "解出 a=0。"],
+    "连续三条件。",
+    "直接看接点的两侧高度。",
+    "连续不意味着在接点可导。",
+    "a=0 时左导数 0、右导数 2，故不可导。",
+  ],
+]);
+qs("discontinuity", "sides", [
+  [
+    m`$f(x)=(x^2-1)/(x-1)$ 在未定义的 x=1 属于哪类间断？`,
+    2,
+    "可去间断",
+    "判断能否通过补一个点修复。",
+    ["约分后是 x+1。", "左右极限都为 2。", "补 f(1)=2 可连续。"],
+    ["极限存在且有限。", "点处未定义，可补成共同极限。", "属于可去间断。"],
+    "左右共同有限极限。",
+    "因式分解。",
+    "函数值缺失并不意味着极限不存在。",
+    "若原本 f(1)=5，也仍为可去间断。",
+  ],
+  [
+    m`$f(x)=|x|/x$ 在 0 属于哪类间断？`,
+    3,
+    "跳跃间断",
+    "两个方向都有限但高度不同。",
+    ["左 -1，右 1。", "左右都存在且有限。", "不相等，故跳跃。"],
+    ["求左、右极限。", "均有限且不相等。", "为跳跃间断。"],
+    "左右比较。",
+    "沿正负数列取值。",
+    "不是可去，单点补值无法连接两侧。",
+    "分段常数 0 与 1 也形成跳跃。",
+  ],
+  [
+    m`$f(x)=e^{1/x}$ 在 0 属于哪类间断？`,
+    6,
+    "第二类间断",
+    "识别某侧不具有有限极限。",
+    [
+      "1/x 左趋于 -∞，右趋于 +∞。",
+      "指数左趋于 0，右趋于 +∞。",
+      "右侧没有有限极限。",
+    ],
+    ["左极限为 0。", "右侧无穷发散。", "至少一侧无有限极限，是第二类间断。"],
+    "先左右，再有限性。",
+    "与 1/x 的无穷间断对比。",
+    "有限的左极限不够判第一类。",
+    "sin(1/x) 的振荡也是第二类。",
+  ],
+]);
+const formulas: Formula[] = teaching.map((t) => ({
+  id: `formula-${t.id}`,
+  topicId: t.id,
+  name: t.title,
+  latex: t.formula,
+  meaning: t.intuition,
+  conditions: t.conditions,
+  cue: t.cue,
+  cannot: t.contrast,
+  mistake: t.trap,
+  related: t.prerequisites.map((x) => `formula-${x}`),
+}));
+const chapters = [
+  {
+    id: "limits",
+    title: "函数、极限与连续",
+    topics: teaching.map((x) => x.title),
+    available: true,
+  },
+  ...[
+    [
+      "derivatives",
+      "一元函数微分学",
+      "导数定义|左右导数|微分|复合函数求导|隐函数求导|参数方程求导|高阶导数",
+    ],
+    [
+      "mean-value",
+      "中值定理与导数应用",
+      "罗尔定理|拉格朗日中值定理|柯西中值定理|泰勒中值定理|单调性|极值|最值|凹凸性|拐点|渐近线|曲率",
+    ],
+    [
+      "integrals",
+      "一元函数积分学",
+      "不定积分|换元积分|分部积分|有理函数积分|定积分|反常积分|积分中值定理|定积分应用",
+    ],
+    ["ode", "常微分方程", "可分离变量|一阶线性|二阶常系数"],
+    ["geometry", "向量与空间解析几何", "向量代数|直线与平面|曲线与曲面"],
+    [
+      "multivariable",
+      "多元函数微分学",
+      "多元函数极限|多元函数连续|偏导|全微分|多元复合函数|隐函数|方向导数|梯度|多元极值|条件极值",
+    ],
+    ["multiple-integrals", "重积分", "二重积分|三重积分"],
+    [
+      "line-surface",
+      "曲线与曲面积分",
+      "曲线积分|曲面积分|格林公式|高斯公式|斯托克斯公式",
+    ],
+    [
+      "series",
+      "无穷级数",
+      "数项级数|正项级数|交错级数|绝对收敛|条件收敛|幂级数|函数展开|傅里叶级数",
+    ],
+  ].map(([id, title, names]) => ({
+    id,
+    title,
+    topics: names.split("|"),
+    available: false,
+  })),
+];
+patterns.push(
+  {
+    id: "subsequence",
+    title: "子列反证与振荡",
+    feature: "奇偶项表现不同、周期振荡",
+    reaction: "分出不同子列，比较它们的极限",
+    methods: ["奇偶子列", "反证收敛性"],
+    avoid: "只看有界就判收敛",
+    steps: [
+      "挑选两条趋于无穷的指标子列",
+      "分别计算子列极限",
+      "若不同，则原数列不收敛",
+    ],
+    topicIds: ["sequence"],
+  },
+  {
+    id: "conditions",
+    title: "条件核对与反例",
+    feature: "判断充分性、运算法则逆命题",
+    reaction: "核对定理条件，缺少条件时寻找反例",
+    methods: ["条件清单", "构造反例"],
+    avoid: "把充分条件反向使用",
+    steps: ["写出定理所需条件", "逐一核对", "若条件不足则构造反例"],
+    topicIds: ["operations", "monotone"],
+  },
+  {
+    id: "existence",
+    title: "连续与零点存在",
+    feature: "闭区间连续、端点函数值异号",
+    reaction: "核对连续与端点异号，使用零点定理",
+    methods: ["介值定理", "单调性判唯一"],
+    avoid: "把存在误当成唯一",
+    steps: [
+      "确认闭区间连续",
+      "比较端点符号",
+      "由介值定理得存在",
+      "需要唯一性时另外证明单调",
+    ],
+    topicIds: ["continuity"],
+  },
+);
+for (const q of questions) {
+  if (q.id === "sequence-3") q.typeId = "subsequence";
+  if (["operations-3", "monotone-3"].includes(q.id)) q.typeId = "conditions";
+  if (q.id === "continuity-2") q.typeId = "existence";
+  if (q.id === "monotone-2") q.reaction[0] = "减去稳定值 3，把差值转成等比数列";
+  if (q.id === "lhopital-3") {
+    q.prompt += " 本题练习洛必达法则。";
+    q.reaction[0] = "验证 0/0 条件，再尝试重复洛必达";
+  }
+  if (
+    ["sequence-3", "operations-3", "monotone-3", "continuity-2"].includes(q.id)
+  ) {
+    q.reaction[0] = patterns.find((p) => p.id === q.typeId)!.reaction;
+  }
+}
+questions.forEach((q, i) => {
+  const shift = i % 4;
+  q.reaction = [
+    ...q.reaction.slice(4 - shift),
+    ...q.reaction.slice(0, 4 - shift),
+  ];
+  q.reactionAnswer = shift;
+});
+export const catalog: Catalog = {
+  topics,
+  questions,
+  patterns,
+  formulas,
+  chapters,
+};
