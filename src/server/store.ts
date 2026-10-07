@@ -1,7 +1,7 @@
 import { cookies } from 'next/headers';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { catalog } from '../../content/curriculum';
-import { emptyState } from '../lib/learning';
+import { emptyState,mastery,dailyTasks } from '../lib/learning';
 import type { Catalog, StudyState, User } from '../lib/types';
 import { localUser, localLoad, localSave, localCatalog, localSaveCatalog } from './local';
 export const storageMode=()=>process.env.MATHOS_STORAGE==='supabase'?'supabase':'local';
@@ -17,6 +17,6 @@ export async function context():Promise<{user:User;client?:SupabaseClient}> {
   const u=result.data.user;if(!u)throw new Error('UNAUTHORIZED');const {data:p,error}=await client.from('profiles').select('display_name,is_admin').eq('id',u.id).single();if(error)throw new Error('账号资料读取失败，请检查数据库迁移');return {user:{id:u.id,email:u.email!,name:p.display_name,admin:p.is_admin},client};
 }
 export async function loadState(ctx:Awaited<ReturnType<typeof context>>):Promise<StudyState>{if(!ctx.client)return localLoad(ctx.user.id)??emptyState(ctx.user.name);const {data,error}=await ctx.client.from('learning_state').select('payload').eq('user_id',ctx.user.id).maybeSingle();if(error)throw new Error('学习数据读取失败');return data?.payload??emptyState(ctx.user.name);}
-export async function saveState(ctx:Awaited<ReturnType<typeof context>>,s:StudyState,expected:number){if(!ctx.client)return localSave(ctx.user.id,s,expected);const {error}=await ctx.client.rpc('save_learning_state',{p_payload:s,p_expected:expected});if(error)throw new Error(error.message.includes('CONFLICT')?'CONFLICT':'学习数据保存失败');}
+export async function saveState(ctx:Awaited<ReturnType<typeof context>>,s:StudyState,expected:number){if(!ctx.client)return localSave(ctx.user.id,s,expected);const c=await loadCatalog(ctx.client);const d=dailyTasks(s,c);const {error}=await ctx.client.rpc('save_learning_state',{p_payload:s,p_expected:expected,p_scores:Object.fromEntries(c.topics.map(t=>[t.id,mastery(s,t)])),p_daily:{due:d.due.map(x=>x.questionId),weak:d.weak.map(x=>x.id),learn:d.learn?.id,next:d.next}});if(error)throw new Error(error.message.includes('CONFLICT')?'CONFLICT':'学习数据保存失败');}
 export async function loadCatalog(client?:SupabaseClient):Promise<Catalog>{if(storageMode()==='local')return localCatalog()??catalog;if(!client)client=supabase();const {data,error}=await client.from('content_catalog').select('payload').eq('id',1).single();if(error)throw new Error('课程内容读取失败，请先执行 migration 与 seed');return data.payload;}
 export async function saveCatalog(c:Catalog,ctx:Awaited<ReturnType<typeof context>>){if(!ctx.user.admin)throw new Error('FORBIDDEN');if(!ctx.client)return localSaveCatalog(c);const {error}=await ctx.client.rpc('save_content_catalog',{p_payload:c});if(error)throw new Error('课程发布失败，请检查管理员权限');}
