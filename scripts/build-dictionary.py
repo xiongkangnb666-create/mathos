@@ -72,8 +72,10 @@ for line in (root/'data/source/cedict.txt').read_text().splitlines():
    sense(e,zh,pos,'cedict',context or item)
 # Put short, direct CC-CEDICT equivalents first; retain all other sourced senses in detail.
 for e in entries.values():
- e.pop('_poses',None)
- e['senses'].sort(key=lambda s:(s['source']!='cedict',len(s['zh'])>4,len(s['zh'])))
+ e['partOfSpeech']=e.pop('_poses',None) or list(dict.fromkeys(s['pos'] for s in e['senses'] if s['pos']!='—'))
+ preferred={'significant':['显著','重要','有意义'],'consistent':['一致','一贯','一贯的'],'considerable':['可观','不少'],'consequence':['後果','后果'],'influence':['影响','影响力'],'impact':['影响力','冲击','作用']}
+ pref=preferred.get(e['id'],[])
+ e['senses'].sort(key=lambda s:(pref.index(s['zh']) if s['zh'] in pref else 100,s['source']!='cedict',len(s['zh'])>4,len(s['zh'])))
  e['phonetics']=e['phonetics'][:4]
 entries={k:v for k,v in entries.items() if v['senses']}
 source_archive=root/'data/source/eng-zho.tar.xz'

@@ -20,3 +20,7 @@ describe('一键记录与持久化',()=>{
  it('连续收录100词并重新打开数据库',async()=>{const entries=dictionary.entries.slice(0,100);for(const e of entries)expect(await addWord(e,db)).toBe(true);const name=db.name;db.close();db=new LexiDatabase(name);expect(await db.words.count()).toBe(100);expect((await db.words.get(entries[99].id))!.senses).toEqual(entries[99].senses)});
  it('撤销清除词条',async()=>{const e=index.query('signal')[0];await addWord(e,db);await removeWords([e.id],db);expect(await db.words.count()).toBe(0)});
 });
+describe('拼写及查询性能',()=>{
+ it('漏字拼写能返回真实 consequence',()=>expect(index.query('consquence').some(x=>x.word==='consequence'&&x.match==='fuzzy')).toBe(true));
+ it('100次中英文混合索引检索',()=>{const timings:number[]=[];const queries=['con','sign','影响','显著的','consequences','consquence','study','重要'];for(let i=0;i<100;i++){const t=performance.now();index.query(queries[i%queries.length]);timings.push(performance.now()-t)}timings.sort((a,b)=>a-b);console.log(`本地索引检索 p50=${timings[50].toFixed(2)}ms p95=${timings[95].toFixed(2)}ms`);expect(timings[95]).toBeLessThan(300)});
+});

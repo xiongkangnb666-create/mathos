@@ -1,0 +1,5 @@
+import {useEffect,useRef} from 'react';
+export function useDialog(close:()=>void){const ref=useRef<HTMLElement>(null),closeRef=useRef(close);closeRef.current=close;
+ useEffect(()=>{const previous=document.activeElement as HTMLElement|null;const overflow=document.body.style.overflow;document.body.style.overflow='hidden';const node=ref.current;const focusable=()=>Array.from(node?.querySelectorAll<HTMLElement>('button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex="0"]')||[]).filter(x=>x.getClientRects().length>0);
+ focusable()[0]?.focus({preventScroll:true});const key=(event:KeyboardEvent)=>{if(event.key==='Escape')closeRef.current();if(event.key==='Tab'){const items=focusable(),first=items[0],last=items.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus()}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus()}}};document.addEventListener('keydown',key);return()=>{document.body.style.overflow=overflow;document.removeEventListener('keydown',key);previous?.focus({preventScroll:true})};},[]);return ref;
+}
