@@ -2,6 +2,10 @@
 
 移动端优先的中英双向词汇速记、个人词库与间隔复习应用。React + TypeScript + Vite + Dexie / IndexedDB；36,777 个真实词典词头在 Web Worker 中本地检索，没有 AI 查询收费。
 
+正式网址：**https://lexiflow.alert-gem-5189.chatgpt.site**
+
+已在云端 Chromium 实际验证线上打开、录词、刷新恢复和离线重载。当前为私人入口，首次使用可能需要登录自己的 ChatGPT 账号；安卓安装仍待真机验证。发布记录见 [DEPLOYMENT.md](DEPLOYMENT.md)。
+
 ## 使用
 
 打开发布网址后，首页直接输入英文或中文，例如 `con`、`sign`、`显著的`、`影响`。点击候选右侧 **+** 即刻收录，停留在首页并保持输入焦点；误加可点击下方“撤销”。点单词标题查看义项、音标、来源和具体英语用法。
