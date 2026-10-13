@@ -1,0 +1,58 @@
+{
+  "version": "2026-10-13",
+  "count": 36777,
+  "freedictHeadwords": 26660,
+  "cedictEntries": 125264,
+  "license": "CC-BY-SA-4.0",
+  "wiktionaryRevisions": {
+    "learn": 92968429,
+    "remember": 93504633,
+    "forget": 92721643,
+    "contemporary": 91124908,
+    "impact": 93514083,
+    "concern": 93066932,
+    "analysis": 92984148,
+    "important": 93083039,
+    "influence": 93517285,
+    "consume": 92761996,
+    "affect": 93130957,
+    "signal": 93460718,
+    "contribute": 93526097,
+    "study": 92763295,
+    "develop": 92927764,
+    "analyse": 92411400,
+    "confirm": 93546052,
+    "significant": 92770431,
+    "consider": 93545921,
+    "considerable": 92094065,
+    "convert": 93517734,
+    "concentrate": 92312164,
+    "consequence": 92753178,
+    "conduct": 93143246,
+    "signature": 92387329,
+    "contrast": 93067620,
+    "consistent": 93067324,
+    "remarkable": 93536734,
+    "constitute": 91124896,
+    "concept": 93131207
+  },
+  "sources": {
+    "freedict": {
+      "name": "FreeDict / WikDict / Wiktionary / DBnary",
+      "version": "2025.11.23",
+      "license": "CC-BY-SA-3.0",
+      "url": "https://freedict.org/downloads/#dictionary-downloads"
+    },
+    "cedict": {
+      "name": "CC-CEDICT contributors · MDBG",
+      "license": "CC-BY-SA-4.0",
+      "url": "https://www.mdbg.net/chinese/dictionary?page=cc-cedict"
+    },
+    "wiktionary": {
+      "name": "English Wiktionary contributors",
+      "license": "CC-BY-SA-4.0",
+      "url": "https://en.wiktionary.org/"
+    }
+  },
+  "changes": "Filtered non-Chinese translations; extracted exact English synonyms from CC-CEDICT; merged by lowercase headword; simplified Chinese with OpenCC; preserved POS and sense qualifiers; supplemented IPA/POS/translations from 30 versioned Wiktionary articles."
+}
