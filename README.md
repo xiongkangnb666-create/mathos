@@ -2,7 +2,7 @@
 
 以理解、题型识别、独立作答和间隔复习为核心的学习工作台。当前第一版重点是极限与连续：14 个知识点、每课 22 个教学块、42 道原创代表题、11 种题型、14 组公式。后续章节保存了扩展结构，尚未制作课程，不标称已完成全部高数。
 
-源码仓库：https://github.com/xiongkangnb666-create/mathos （私有）。
+源码仓库：https://github.com/xiongkangnb666-create/mathos （公开）。
 
 ## 当前交付状态
 
@@ -112,7 +112,7 @@ HTTP 流程覆盖：注册登录 → 完成数列极限 → 实际答错 → 错
 
 ## GitHub 工作流与 Vercel
 
-使用独立私有仓库 `mathos`。日常开发在 feature branch 中修改，运行检查，通过 PR 合并 main。`.github/workflows/ci.yml` 在推送和 PR 时验证类型、Lint、算法、数据库、Build 和生产服务闭环。
+使用独立公开仓库 `mathos`。日常开发在 feature branch 中修改，运行检查，通过 PR 合并 main。`.github/workflows/ci.yml` 在推送和 PR 时验证类型、Lint、算法、数据库、Build 和生产服务闭环。
 
 本次交付通过 GitHub 连接器分阶段同步源码。继续开发建议从上述仓库重新 clone，以使用线上提交历史；本地交付目录保留原始开发记录，不应向线上强制推送覆盖历史。学习数据在本机 `data/` 中，clone 不包含这些数据。
 
